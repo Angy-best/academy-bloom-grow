@@ -17,3 +17,4 @@
 - Define Academy visual roles in global semantic CSS tokens and load fonts in the root head so all public and private views share one reference-based design system.
 
 - Store catalog fees, ratings, grouping and eligibility on program rows; render the same focused catalog component publicly and under Available Certifications to avoid divergent offering details.
+- The admin console uses a shared username/password held in server secrets with an encrypted session cookie; every admin server function checks that session before using the privileged client, because admins are not Academy learner accounts.

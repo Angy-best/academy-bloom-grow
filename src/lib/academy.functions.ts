@@ -34,4 +34,18 @@ export const updatePhone=createServerFn({method:'POST'}).middleware([requireSupa
   const {error}=await context.supabase.from('profiles').update({phone:data.phone||null}).eq('id',context.userId);
   if(error)throw new Error('Unable to save your phone number.');
   return {success:true};
+});export const deleteAccount=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>z.object({password:z.string().min(1).max(200)}).parse(input)).handler(async({data,context})=>{
+  const email=(context.claims as {email?:string}).email;
+  if(!email)throw new Error('Unable to confirm your account.');
+  const key=process.env['SUPABASE_PUBLISHABLE_KEY']!;
+  const check=createClient<Database>(process.env['SUPABASE_URL']!,key,{auth:{persistSession:false,autoRefreshToken:false}});
+  const {data:signed,error:pwErr}=await check.auth.signInWithPassword({email,password:data.password});
+  if(pwErr||signed.user?.id!==context.userId)throw new Error('Incorrect password. Your account was not deleted.');
+  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+  const uid=context.userId;
+  await supabaseAdmin.from('assessment_sessions').delete().eq('user_id',uid);
+  await supabaseAdmin.from('certificates').delete().eq('user_id',uid);
+  const {error}=await supabaseAdmin.auth.admin.deleteUser(uid);
+  if(error)throw new Error('Unable to delete your account. Please try again.');
+  return {success:true};
 });

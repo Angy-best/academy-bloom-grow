@@ -3,7 +3,7 @@ import catalog from './fixtures/catalog.json';
 import { matchesFee, starPortions, qualification } from '@/lib/catalog-rules';
 
 describe('Academy catalog rules',()=>{
- it('All includes all nine published offerings',()=>expect(catalog.filter(p=>matchesFee(p.fee_ngn,'all'))).length).toBe(9));
+ it('All includes all nine published offerings',()=>expect(catalog.filter(p=>matchesFee(p.fee_ngn,'all')).length).toBe(9));
  it('Free includes five zero-fee programs only',()=>expect(catalog.filter(p=>matchesFee(p.fee_ngn,'free')).map(p=>p.catalog_section)).toEqual(Array(5).fill('program')));
  it('Paid includes the featured assessment and three certifications',()=>expect(catalog.filter(p=>matchesFee(p.fee_ngn,'paid')).map(p=>p.catalog_section)).toEqual(['featured','certification','certification','certification']));
  it.each([

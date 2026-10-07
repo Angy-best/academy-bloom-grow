@@ -35,7 +35,7 @@ export const adminOverview = createServerFn({ method: 'GET' }).handler(async () 
     db.from('programs').select('id,title,fee_ngn,catalog_section').is('deleted_at', null),
     db.from('enrollments').select('user_id,program_id,status,enrolled_at'),
     db.from('certificates').select('id', { count: 'exact', head: true }),
-    db.from('quiz_attempts').select('id,score,passed,completed_at,user_id,quizzes(title,kind,programs(title))').order('completed_at', { ascending: false }),
+    db.from('quiz_attempts').select('id,score,passed,completed_at,user_id,quizzes!inner(title,kind,programs(title))').eq('quizzes.kind', 'final').order('completed_at', { ascending: false }),
   ]);
   fail('Unable to load dashboard.', profiles.error || programs.error || enrollments.error || certs.error || attempts.error);
   const progById = new Map((programs.data ?? []).map(p => [p.id, p]));
@@ -57,7 +57,7 @@ export const adminOverview = createServerFn({ method: 'GET' }).handler(async () 
     passRate: finals.length ? Math.round((finals.filter(a => a.passed).length / finals.length) * 100) : 0,
     users,
     recentRegistrations: users.slice(0, 8),
-    recentResults: (attempts.data ?? []).slice(0, 8).map(a => {
+    recentResults: finals.slice(0, 8).map(a => {
       const who = people.get(a.user_id);
       return { id: a.id, learner: who ? `${who.first_name} ${who.last_name}` : 'Learner', quiz: a.quizzes?.title ?? 'Quiz', course: a.quizzes?.programs?.title ?? '', kind: a.quizzes?.kind ?? '', score: a.score, passed: a.passed, completed_at: a.completed_at };
     }),
@@ -110,7 +110,7 @@ export const courseContent = createServerFn({ method: 'GET' }).inputValidator((i
     db.from('quizzes').select('*, quiz_questions(*)').eq('program_id', data.programId).order('created_at'),
   ]);
   fail('Unable to load course content.', mods.error || quizzes.error);
-  const quizIds = (quizzes.data ?? []).map(q => q.id);
+  const quizIds = (quizzes.data ?? []).filter(q => q.kind === 'final').map(q => q.id);
   const attempts = quizIds.length ? await db.from('quiz_attempts').select('id,quiz_id,score,passed,completed_at,profiles(first_name,last_name,email)').in('quiz_id', quizIds).order('completed_at', { ascending: false }) : { data: [], error: null };
   fail('Unable to load scores.', attempts.error);
   return {

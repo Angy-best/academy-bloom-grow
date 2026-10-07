@@ -1,5 +1,6 @@
 import { describe,it,expect } from 'vitest';
 import { signupSchema, certificateId, passwordSchema } from '@/lib/academy-schemas';
+import { defaultDashboardView } from '@/lib/dashboard-view';
 const valid={first_name:'Jane',last_name:'Smith',email:'jane@example.com',phone:'',password:'Password123',confirm_password:'Password123'};
 describe('Academy rules',()=>{
  it('allows signup without a phone number',()=>expect(signupSchema.safeParse(valid).success).toBe(true));

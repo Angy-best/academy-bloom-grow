@@ -14,6 +14,7 @@ import { enrollProgram,updatePhone } from '@/lib/academy.functions';
 import { AcademyCatalog } from '@/components/academy/catalog';
 import { formatFee } from '@/lib/catalog-rules';
 import { passwordSchema } from '@/lib/academy-schemas';
+import { defaultDashboardView } from '@/lib/dashboard-view';
 import { supabase } from '@/integrations/supabase/client';
 type View='my'|'available'|'certificates'|'profile';
 export const Route=createFileRoute('/_authenticated/dashboard')({validateSearch:(s:Record<string,unknown>):{view?:View | undefined;program?:string | undefined}=>({view:s['view']==='my'||s['view']==='available'||s['view']==='certificates'||s['view']==='profile'?s['view']:undefined,program:typeof s['program']==='string'?s['program']:undefined}),loader:async({context})=>{await Promise.all([context.queryClient.ensureQueryData(accountQuery),context.queryClient.ensureQueryData(programsQuery)]);},head:()=>academyHead('My Academy','Manage your professional certifications, earned certificates and Academy profile.'),errorComponent:({error,reset})=><div className="site-width py-20"><h1 className="text-2xl font-bold">Your account couldn’t load</h1><p className="my-4">{error instanceof Error ? error.message : 'Please try again.'}</p><Button onClick={reset}>Try again</Button></div>,notFoundComponent:()=> <p>Academy page not found.</p>,component:Dashboard});

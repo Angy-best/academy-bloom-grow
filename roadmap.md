@@ -1,4 +1,7 @@
 # Academy roadmap
+- [ ] Replace placeholder catalog with the nine supplied offerings and persist fees, ratings, sections and featured requirements.
+- [ ] Add stable All/Free/Paid dashboard filtering and three catalog sections.
+- [ ] Test catalog values, filters and qualification boundaries; verify dashboard display.
 - [x] Create public certification catalog with provisional design and sample programs.
 - [x] Apply uploaded reference styling across public, account and private Academy screens; public/account desktop and mobile display verified.
 - [ ] Visually check signed-in styling — waiting on an Academy account; no auth users currently exist.

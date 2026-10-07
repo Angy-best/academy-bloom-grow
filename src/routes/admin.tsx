@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { adminStatus, adminLogin, adminLogout } from '@/lib/admin.functions';
 import { AdminDashboard } from '@/components/admin/dashboard';
 import { CourseManager } from '@/components/admin/courses';
@@ -33,7 +34,7 @@ function Login() {
       if (r.ok) await qc.invalidateQueries({ queryKey: ['admin-status'] }); else setError('Incorrect username or password.');
     } catch { setError('Unable to sign in right now.'); } finally { setBusy(false); }
   }
-  return <main className="site-width flex justify-center py-24"><form onSubmit={submit} className="w-full max-w-sm space-y-5 border bg-card p-8"><Lock className="text-primary" /><h1 className="text-2xl font-bold">Sign in</h1><label className="block text-sm"><span className="mb-2 block font-medium">Username</span><Input name="username" autoComplete="username" required /></label><label className="block text-sm"><span className="mb-2 block font-medium">Password</span><Input name="password" type="password" autoComplete="current-password" required /></label>{error && <p role="alert" className="text-sm text-destructive">{error}</p>}<Button className="w-full" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</Button></form></main>;
+  return <main className="site-width flex justify-center py-24"><form onSubmit={submit} className="w-full max-w-sm space-y-5 border bg-card p-8"><Lock className="text-primary" /><h1 className="text-2xl font-bold">Sign in</h1><label className="block text-sm"><span className="mb-2 block font-medium">Username</span><Input name="username" autoComplete="username" required /></label><label className="block text-sm"><span className="mb-2 block font-medium">Password</span><PasswordInput name="password" autoComplete="current-password" required /></label>{error && <p role="alert" className="text-sm text-destructive">{error}</p>}<Button className="w-full" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</Button></form></main>;
 }
 
 const tabs = [['dashboard', 'Dashboard'], ['courses', 'Course Management'], ['quizzes', 'Quiz & Examination Management']] as const;

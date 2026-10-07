@@ -28,7 +28,7 @@ export const getCourseLessons = createServerFn({ method: 'GET' })
     })));
     const free = isFreeCourse(program.fee_ngn, program.catalog_section);
     const [quizzes, progress, attempts] = await Promise.all([
-      supabaseAdmin.from('quizzes').select('id,title,kind,module_id,pass_mark,time_limit_minutes').eq('program_id', program.id).or(free?'kind.neq.__':'kind.eq.final'),
+      supabaseAdmin.from('quizzes').select('id,title,kind,module_id,pass_mark,time_limit_minutes').eq('program_id', program.id).in('kind', free ? ['module','final'] : ['final']),
       context.supabase.from('lesson_progress').select('lesson_id').eq('user_id', context.userId),
       context.supabase.from('quiz_attempts').select('quiz_id,score,passed').eq('user_id', context.userId).order('completed_at', {ascending:false}),
     ]);

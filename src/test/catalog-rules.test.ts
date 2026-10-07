@@ -1,0 +1,21 @@
+import { describe, it, expect } from 'vitest';
+import catalog from './fixtures/catalog.json';
+import { matchesFee, starPortions, qualification } from '@/lib/catalog-rules';
+
+describe('Academy catalog rules',()=>{
+ it('All includes all nine published offerings',()=>expect(catalog.filter(p=>matchesFee(p.fee_ngn,'all'))).length).toBe(9));
+ it('Free includes five zero-fee programs only',()=>expect(catalog.filter(p=>matchesFee(p.fee_ngn,'free')).map(p=>p.catalog_section)).toEqual(Array(5).fill('program')));
+ it('Paid includes the featured assessment and three certifications',()=>expect(catalog.filter(p=>matchesFee(p.fee_ngn,'paid')).map(p=>p.catalog_section)).toEqual(['featured','certification','certification','certification']));
+ it.each([
+  [1,150000,4.85,117],[2,360000,4,120],[3,250000,4.9,334],[4,320000,4.5,556],
+  [5,0,4.6,1100],[6,0,4.1,850000],[7,0,4.6,650000],[8,0,4.2,734000],[9,0,4.9,250000],
+ ])('offering %i has the specified fee, rating and participant count',(order,fee,rating,count)=>{
+  const p=catalog.find(p=>p.sort_order===order);expect(p?.fee_ngn).toBe(fee);expect(p?.rating).toBe(rating);expect(p?.participant_count).toBe(count);
+ });
+ it('the featured rating uses four full stars and one half star',()=>expect(starPortions(catalog[0]?.star_fill??0)).toEqual([1,1,1,1,0.5]));
+ it('70 percent earns a certificate and 69 does not',()=>{const p=catalog[0];expect(p?.pass_score).toBe(70);expect(qualification(70,p?.pass_score??0,p?.distinction_score??0)).toBe('certified');expect(qualification(69,p?.pass_score??0,p?.distinction_score??0)).toBe('not-qualified');});
+ it('90 percent earns excellence distinction and 89 does not',()=>{const p=catalog[0];expect(p?.distinction_score).toBe(90);expect(qualification(90,p?.pass_score??0,p?.distinction_score??0)).toBe('distinction');expect(qualification(89,p?.pass_score??0,p?.distinction_score??0)).toBe('certified');});
+ it('limits featured eligibility to the six specified countries',()=>expect(catalog[0]?.eligible_countries).toEqual(['Nigeria','Ghana','Kenya','South Africa','Egypt','Senegal']));
+ it.each(catalog.filter(p=>p.catalog_section==='program'))('$title has five modules and 25 lessons',p=>{expect(p.modules).toBe(5);expect(p.lessons).toBe(25);});
+ it('stores all five distinction rewards including the exact HP device',()=>expect(catalog[0]?.distinction_rewards).toEqual(['Full refund of the certification fee','One HP device: HP ProBook 11 X360-TOUCHSCREEN Intel Celeron 128GB SSD-4GB RAM WINDOWS10 Pro','1 Month Premium Membership','An additional professional certification','SCA Badge of Honour']));
+});

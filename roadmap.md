@@ -1,5 +1,5 @@
 # Academy roadmap
-- [x] Keep module quizzes question-focused with no references or persistent results; record final examinations only.
+- [x] Show only temporary quiz percentages on the quiz screen, without corrections, references or persistent results; record final examinations only.
 - [x] Make course contents a left-side collapsible panel on mobile and desktop.
 - [x] Prevent signed-in header states from showing Log In or Sign Up.
 - [x] Add confirmed per-program removal from My Learning with all course progress deleted.

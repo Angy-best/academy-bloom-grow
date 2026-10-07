@@ -346,6 +346,39 @@ export type Database = {
           },
         ]
       }
+      module_quiz_progress: {
+        Row: {
+          completed_at: string
+          quiz_id: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          quiz_id: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          quiz_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "module_quiz_progress_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "quizzes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "module_quiz_progress_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payments: {
         Row: {
           amount_ngn: number

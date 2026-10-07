@@ -71,6 +71,13 @@
       "when": 1791396742066,
       "tag": "0009_delete_learner_program_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1791397263662,
+      "tag": "0010_module_quiz_completion_only",
+      "breakpoints": true
     }
   ]
 }

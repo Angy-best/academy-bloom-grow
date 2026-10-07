@@ -34,22 +34,8 @@ function Learn() {
     <h1 className="mt-3 text-3xl font-bold sm:text-4xl">{data.program.title}</h1>
     <p className="mt-4 max-w-2xl text-muted-foreground">{data.program.description}</p>
     {data.locked ? <div className="mt-10 border bg-card p-8 text-center"><Lock className="mx-auto text-primary" /><p className="mt-4 font-semibold">Complete payment to unlock this course.</p></div>
-      : data.modules.length === 0 ? <p className="mt-10 border bg-card p-8 text-center text-muted-foreground">Lessons for this course will appear here soon.</p>
-       : <div className="mt-10 space-y-8">{data.modules.map((m, i) => <section key={m.id} className="border-t pt-6">
-        <h2 className="text-xl font-bold">Module {i + 1}: {m.title}</h2>
-        {m.introduction&&<p className="mt-3 text-sm leading-relaxed text-muted-foreground">{m.introduction}</p>}
-        <ol className="mt-5 space-y-6">{m.lessons.map((l, j) => <li key={l.id} className="border-t pt-5">
-          <h3 className="flex items-center gap-2 font-semibold">{l.content_type === 'video' ? <PlayCircle size={18} className="text-primary" /> : <FileText size={18} className="text-primary" />}{j + 1}. {l.title}</h3>
-          {l.body && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{l.body}</p>}
-          {l.url && l.content_type === 'video' && <video controls preload="metadata" src={l.url} className="mt-4 w-full max-w-3xl bg-muted" />}
-          {l.url && l.content_type === 'pdf' && <iframe title={l.title} src={l.url} className="mt-4 h-[70vh] w-full border" />}
-          {l.url && <Button asChild variant="outline" size="sm" className="mt-4"><a href={l.url} target="_blank" rel="noopener noreferrer"><Download />{l.file_name ?? 'Open file'}</a></Button>}
-          {isFreeCourse(data.program.fee_ngn,data.program.catalog_section)&&(data.completedLessons.includes(l.id)?<p className="mt-4 flex items-center gap-2 text-sm font-semibold text-success"><CircleCheck size={18}/>Done</p>:<Button variant="outline" size="sm" className="mt-4" disabled={busy} onClick={()=>done(l.id)}><CircleCheck/>Mark as done</Button>)}
-        </li>)}</ol>
-        {m.references.length>0&&<div className="mt-6 border-t pt-5"><h3 className="text-sm font-semibold">References &amp; Further Reading</h3><ul className="mt-2 space-y-2 text-sm">{m.references.filter(r=>r.url.startsWith('https://')).map(r=><li key={r.url}><a className="text-primary underline" href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a></li>)}</ul></div>}
-        {data.quizzes.filter(q=>q.module_id===m.id&&q.kind==='module').map(q=><div key={q.id} className="mt-6 flex flex-wrap items-center gap-3"><Button variant="outline" disabled={busy} onClick={()=>begin(q.id)}>Take module quiz</Button>{data.attempts.find(a=>a.quiz_id===q.id)&&<span className="text-sm">Last score: {data.attempts.find(a=>a.quiz_id===q.id)?.score}%</span>}</div>)}
-      </section>)}</div>}
-    {data.quizzes.filter(q=>q.kind==='final').map(q=><div key={q.id} className="mt-10 border-y py-8"><h2 className="text-2xl font-bold">Final Examination</h2><p className="my-4 text-sm text-muted-foreground">{free?'50 questions · Pass mark: 70%':`Pass mark: ${q.pass_mark}%${q.time_limit_minutes?` · ${q.time_limit_minutes} minutes`:''}`}</p>{data.attempts.find(a=>a.quiz_id===q.id)&&<p className="mb-4 text-sm">Last score: {data.attempts.find(a=>a.quiz_id===q.id)?.score}%</p>}<Button disabled={busy||!!assessment} onClick={()=>free?begin(q.id):setNotice(q.id)}>Start examination</Button></div>)}
+      : data.modules.length === 0 && data.quizzes.length === 0 ? <p className="mt-10 border bg-card p-8 text-center text-muted-foreground">Lessons for this course will appear here soon.</p>
+      : <CourseStepper data={data} free={free} busy={busy} assessmentOpen={!!assessment} onDone={done} onBegin={begin} onNotice={setNotice}/>}
     <Dialog open={!!notice} onOpenChange={o=>{if(!o)setNotice(null);}}><DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-2xl"><DialogTitle className="flex items-center gap-2"><TriangleAlert className="text-primary"/>Before you begin</DialogTitle><DialogDescription>Please read this notice carefully.</DialogDescription><div className="space-y-4 text-sm leading-relaxed">
       <section><h3 className="font-semibold">Device</h3><p>You are strongly advised not to use a mobile phone for this assessment, as the user experience may vary across devices. Phone calls or other interruptions may also affect your assessment.</p></section>
       <section><h3 className="font-semibold">Browser navigation</h3><p>Do not use your browser’s Back button during the assessment.</p></section>
@@ -59,4 +45,60 @@ function Learn() {
     {message&&<p role="alert" className="mt-5 text-sm text-destructive">{message}</p>}
     {assessment&&<AssessmentPanel key={assessment.session_id} assessment={assessment} proctored={!free} onDone={()=>{void qc.invalidateQueries({queryKey:['course-lessons',programId]});void qc.invalidateQueries({queryKey:['academy-account']});}}/>}
   </main>;
+}
+
+
+type CourseData = NonNullable<Awaited<ReturnType<typeof getCourseLessons>>>;
+type Step = { key: string; label: string; module: number; kind: 'lesson'|'quiz'; done: boolean; lesson?: CourseData['modules'][number]['lessons'][number]; quizId?: string; moduleTitle: string; intro?: string|null; refs?: {title:string;url:string}[]; last: boolean };
+function CourseStepper({ data, free, busy, assessmentOpen, onDone, onBegin, onNotice }: { data: CourseData; free: boolean; busy: boolean; assessmentOpen: boolean; onDone: (id: string) => Promise<void>; onBegin: (id: string) => Promise<void>; onNotice: (id: string) => void }) {
+  const steps: Step[] = [];
+  data.modules.forEach((m, i) => {
+    const quiz = data.quizzes.find(q => q.module_id === m.id && q.kind === 'module');
+    m.lessons.forEach((l, j) => steps.push({ key: l.id, label: `${i + 1}.${j + 1}`, module: i, kind: 'lesson', done: data.completedLessons.includes(l.id), lesson: l, moduleTitle: m.title, intro: j === 0 ? m.introduction : null, refs: m.references, last: !quiz && j === m.lessons.length - 1 }));
+    if (quiz) steps.push({ key: quiz.id, label: `${i + 1}.Q`, module: i, kind: 'quiz', quizId: quiz.id, done: data.attempts.some(a => a.quiz_id === quiz.id), moduleTitle: m.title, refs: m.references, last: true });
+  });
+  const firstOpen = (() => { const k = steps.findIndex(s => !s.done); return k < 0 ? steps.length : k; })();
+  const [idx, setIdx] = useState(firstOpen);
+  const finals = data.quizzes.filter(q => q.kind === 'final');
+  const finalReady = !free || firstOpen === steps.length;
+  const showFinal = finalReady && (idx >= steps.length || steps.length === 0);
+  const step = steps[idx];
+  const next = () => setIdx(i => Math.min(i + 1, steps.length));
+  return <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="min-w-0">
+      {step && !showFinal && <section className="border-t pt-6">
+        <p className="eyebrow">Module {step.module + 1} · {step.moduleTitle}</p>
+        {step.intro && <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{step.intro}</p>}
+        {step.kind === 'lesson' && step.lesson && <>
+          <h2 className="mt-5 flex items-center gap-2 text-xl font-bold">{step.lesson.content_type === 'video' ? <PlayCircle size={20} className="text-primary" /> : <FileText size={20} className="text-primary" />}{step.label} {step.lesson.title}</h2>
+          {step.lesson.body && <p className="mt-4 whitespace-pre-line text-sm leading-relaxed">{step.lesson.body}</p>}
+          {step.lesson.url && step.lesson.content_type === 'video' && <video controls preload="metadata" src={step.lesson.url} className="mt-4 w-full max-w-3xl bg-muted" />}
+          {step.lesson.url && step.lesson.content_type === 'pdf' && <iframe title={step.lesson.title} src={step.lesson.url} className="mt-4 h-[70vh] w-full border" />}
+          {step.lesson.url && <Button asChild variant="outline" size="sm" className="mt-4"><a href={step.lesson.url} target="_blank" rel="noopener noreferrer"><Download />{step.lesson.file_name ?? 'Open file'}</a></Button>}
+        </>}
+        {step.kind === 'quiz' && <><h2 className="mt-5 text-xl font-bold">Module {step.module + 1} Quiz</h2><p className="mt-3 text-sm text-muted-foreground">5 questions on this module.</p>{step.done && <p className="mt-3 text-sm">Last score: {data.attempts.find(a => a.quiz_id === step.quizId)?.score}%</p>}<Button variant="outline" className="mt-4" disabled={busy || assessmentOpen} onClick={() => step.quizId && onBegin(step.quizId)}>{step.done ? 'Retake module quiz' : 'Take module quiz'}</Button></>}
+        {step.last && step.refs && step.refs.length > 0 && <div className="mt-6 border-t pt-5"><h3 className="text-sm font-semibold">References &amp; Further Reading</h3><ul className="mt-2 space-y-2 text-sm">{step.refs.filter(r => r.url.startsWith('https://')).map(r => <li key={r.url}><a className="text-primary underline" href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a></li>)}</ul></div>}
+        <div className="mt-8 flex flex-wrap items-center gap-3 border-t pt-5">
+          {idx > 0 && <Button variant="ghost" onClick={() => setIdx(idx - 1)}><ArrowLeft />Previous</Button>}
+          {step.kind === 'lesson' && step.lesson && (step.done
+            ? <><span className="flex items-center gap-2 text-sm font-semibold text-success"><CircleCheck size={18} />Done</span><Button onClick={next}>Next</Button></>
+            : free && <Button disabled={busy} onClick={async () => { if (step.lesson) { await onDone(step.lesson.id); next(); } }}><CircleCheck />{step.last ? 'Mark as done · Finish module' : 'Mark as done · Next'}</Button>)}
+          {step.kind === 'quiz' && step.done && <Button onClick={next}>{idx === steps.length - 1 ? 'Continue to Final Examination' : `Continue to Module ${step.module + 2}`}</Button>}
+        </div>
+      </section>}
+      {showFinal && finals.map(q => <div key={q.id} className="border-y py-8"><h2 className="text-2xl font-bold">Final Examination</h2><p className="my-4 text-sm text-muted-foreground">{free ? '50 questions · Pass mark: 70%' : `Pass mark: ${q.pass_mark}%${q.time_limit_minutes ? ` · ${q.time_limit_minutes} minutes` : ''}`}</p>{data.attempts.find(a => a.quiz_id === q.id) && <p className="mb-4 text-sm">Last score: {data.attempts.find(a => a.quiz_id === q.id)?.score}%</p>}<div className="flex flex-wrap gap-3">{steps.length > 0 && <Button variant="ghost" onClick={() => setIdx(steps.length - 1)}><ArrowLeft />Previous</Button>}<Button disabled={busy || assessmentOpen} onClick={() => free ? onBegin(q.id) : onNotice(q.id)}>Start examination</Button></div></div>)}
+      {showFinal && finals.length === 0 && <p className="border bg-card p-8 text-center text-muted-foreground">The final examination will appear here soon.</p>}
+    </div>
+    {steps.length > 0 && <aside className="lg:sticky lg:top-6 lg:self-start" aria-label="Table of contents">
+      <h2 className="mb-4 text-xs font-semibold uppercase text-muted-foreground">Contents</h2>
+      <ol className="space-y-5 border-l">{data.modules.map((m, i) => <li key={m.id} className="pl-4">
+        <p className="text-sm font-semibold">Module {i + 1}: {m.title}</p>
+        <ul className="mt-2 space-y-1">{steps.map((s, k) => ({ s, k })).filter(({ s }) => s.module === i).map(({ s, k }) => {
+          const open = k <= firstOpen;
+          return <li key={s.key}><button type="button" disabled={!open} onClick={() => setIdx(k)} className={`flex w-full items-center gap-2 py-1 text-left text-sm disabled:cursor-not-allowed disabled:opacity-50 ${k === idx && !showFinal ? 'font-semibold text-primary' : s.done ? 'text-success' : ''}`}>{s.done ? <CircleCheck size={15} className="shrink-0 text-success" /> : <span className="inline-block size-[15px] shrink-0 rounded-full border" />}<span className="shrink-0">{s.label}</span><span className="truncate">{s.kind === 'quiz' ? 'Module quiz' : s.lesson?.title}</span></button></li>;
+        })}</ul></li>)}
+        <li className="pl-4"><button type="button" disabled={!finalReady} onClick={() => setIdx(steps.length)} className={`flex items-center gap-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${showFinal ? 'text-primary' : ''}`}>{finalReady ? <CircleCheck size={15} className="text-success" /> : <Lock size={15} />}Final Examination</button></li>
+      </ol>
+    </aside>}
+  </div>;
 }

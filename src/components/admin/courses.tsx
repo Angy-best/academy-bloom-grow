@@ -26,9 +26,9 @@ export function CourseManager() {
   const [deleting, setDeleting] = useState<Program | null>(null);
   const [busy, setBusy] = useState(false);
   const [preparing, setPreparing] = useState<string | null>(null);
-  const { data: jobs = [] } = useQuery({ queryKey: ['admin-curricula'], queryFn: () => curriculumStatus(), refetchInterval: 10000 });
+  const { data: jobs = [] } = useQuery({ queryKey: ['admin-curricula'], queryFn: () => curriculumStatus() });
   async function removeCourse() { if (!deleting) return; setBusy(true); try { await deleteCourse({ data: { id: deleting.id } }); setDeleting(null); setMsg('Course deleted. Existing learner achievements are retained.'); await qc.invalidateQueries(); } catch (e) { setMsg(e instanceof Error ? e.message : 'Unable to delete course.'); } finally { setBusy(false); } }
-  async function prepare(id: string) { setPreparing(id); try { await prepareCurriculum({ data: { id, resume: true } }); setMsg('Course preparation is underway. The five modules and final examination will be saved automatically.'); await qc.invalidateQueries({ queryKey: ['admin-curricula'] }); } catch (e) { setMsg(e instanceof Error ? e.message : 'Course preparation failed.'); } finally { setPreparing(null); } }
+  async function prepare(id: string) { setPreparing(id); try { const result = await prepareCurriculum({ data: { id, resume: true } }); setMsg(result.status === 'completed' ? 'Course preparation complete.' : 'One stage saved. Continue preparation when you are ready; no background checks are running.'); await qc.invalidateQueries({ queryKey: ['admin-curricula'] }); await qc.invalidateQueries({ queryKey: ['admin-content', id] }); } catch (e) { setMsg(e instanceof Error ? e.message : 'Course preparation failed.'); } finally { setPreparing(null); } }
   async function toggle(p: Program) { await setPublished({ data: { id: p.id, published: !p.published } }); await qc.invalidateQueries({ queryKey: ['admin-programs'] }); }
   if (isLoading) return <p className="text-sm text-muted-foreground">Loading courses…</p>;
   return <div className="space-y-8">

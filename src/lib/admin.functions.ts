@@ -226,7 +226,5 @@ export const prepareCurriculum = createServerFn({ method: 'POST' }).inputValidat
  await queueCurriculum(db, data.id);
  if (data.resume) await db.from('curriculum_jobs').update({ status: 'queued', error_message: null }).eq('program_id', data.id).in('status', ['failed','paused']);
  const apiKey = process.env['LOVABLE_API_KEY'] ?? '';
- const cronSecret = process.env['LOVABLE_CRON_SECRET'];
- if (cronSecret) await db.rpc('schedule_academy_curriculum', { callback_secret: cronSecret });
  return processCurriculum(db, data.id, apiKey);
 });

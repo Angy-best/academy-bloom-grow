@@ -1,4 +1,5 @@
 # Academy roadmap
+- [ ] Remove recurring checks and limit curriculum generation to explicit requests with saved progress.
 - [ ] Add unpublished-course deletion with confirmation and server-side safeguards.
 - [ ] Add title-specific automatic free-course curricula, module quizzes and final exams.
 - [ ] Reveal branded certificates at 70% with unique IDs, scores, verification and downloads.

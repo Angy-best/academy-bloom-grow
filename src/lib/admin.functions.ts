@@ -1,0 +1,189 @@
+import { createServerFn } from '@tanstack/react-start';
+import { z } from 'zod';
+import { adminSession, requireAdmin, safeEqual } from './admin.server';
+
+const uuid = z.string().uuid();
+const fail = (msg: string, error: unknown) => { if (error) { console.error(msg, error); throw new Error(msg); } };
+
+export const adminStatus = createServerFn({ method: 'GET' }).handler(async () => {
+  const s = await adminSession();
+  return { signedIn: !!s.data.ok };
+});
+
+export const adminLogin = createServerFn({ method: 'POST' })
+  .inputValidator((i: unknown) => z.object({ username: z.string().max(200), password: z.string().max(200) }).parse(i))
+  .handler(async ({ data }) => {
+    const u = process.env['ADMIN_USERNAME'], p = process.env['ADMIN_PASSWORD'];
+    if (!u || !p) throw new Error('Admin access is not configured.');
+    const ok = (await safeEqual(data.username, u)) && (await safeEqual(data.password, p));
+    if (!ok) { await new Promise(r => setTimeout(r, 800)); return { ok: false as const }; }
+    const s = await adminSession();
+    await s.update({ ok: true });
+    return { ok: true as const };
+  });
+
+export const adminLogout = createServerFn({ method: 'POST' }).handler(async () => {
+  const s = await adminSession();
+  await s.clear();
+  return { ok: true };
+});
+
+export const adminOverview = createServerFn({ method: 'GET' }).handler(async () => {
+  const db = await requireAdmin();
+  const [profiles, programs, enrollments, certs, attempts] = await Promise.all([
+    db.from('profiles').select('id,first_name,last_name,email,phone,created_at').order('created_at', { ascending: false }),
+    db.from('programs').select('id,title,fee_ngn,catalog_section'),
+    db.from('enrollments').select('user_id,program_id,status,enrolled_at'),
+    db.from('certificates').select('id', { count: 'exact', head: true }),
+    db.from('quiz_attempts').select('id,score,passed,completed_at,user_id,quizzes(title,kind,programs(title))').order('completed_at', { ascending: false }),
+  ]);
+  fail('Unable to load dashboard.', profiles.error || programs.error || enrollments.error || certs.error || attempts.error);
+  const progById = new Map((programs.data ?? []).map(p => [p.id, p]));
+  const people = new Map((profiles.data ?? []).map(p => [p.id, p]));
+  const finals = (attempts.data ?? []).filter(a => a.quizzes?.kind === 'final');
+  const kindsByUser = new Map<string, Set<string>>();
+  for (const e of enrollments.data ?? []) {
+    const p = progById.get(e.program_id); if (!p) continue;
+    const kind = p.catalog_section === 'featured' ? 'featured' : p.fee_ngn > 0 ? 'paid' : 'free';
+    const set = kindsByUser.get(e.user_id) ?? new Set(); set.add(kind); kindsByUser.set(e.user_id, set);
+  }
+  const users = (profiles.data ?? []).map(p => ({ ...p, kinds: [...(kindsByUser.get(p.id) ?? [])] }));
+  return {
+    totalLearners: users.length,
+    activeLearners: new Set((enrollments.data ?? []).filter(e => e.status !== 'Completed').map(e => e.user_id)).size,
+    totalCourses: programs.data?.length ?? 0,
+    certificatesIssued: certs.count ?? 0,
+    examsCompleted: finals.length,
+    passRate: finals.length ? Math.round((finals.filter(a => a.passed).length / finals.length) * 100) : 0,
+    users,
+    recentRegistrations: users.slice(0, 8),
+    recentResults: (attempts.data ?? []).slice(0, 8).map(a => {
+      const who = people.get(a.user_id);
+      return { id: a.id, learner: who ? `${who.first_name} ${who.last_name}` : 'Learner', quiz: a.quizzes?.title ?? 'Quiz', course: a.quizzes?.programs?.title ?? '', kind: a.quizzes?.kind ?? '', score: a.score, passed: a.passed, completed_at: a.completed_at };
+    }),
+  };
+});
+
+export const adminPrograms = createServerFn({ method: 'GET' }).handler(async () => {
+  const db = await requireAdmin();
+  const { data, error } = await db.from('programs').select('*').order('sort_order');
+  fail('Unable to load courses.', error);
+  return data ?? [];
+});
+
+const programInput = z.object({
+  id: uuid.optional(),
+  title: z.string().trim().min(2).max(200),
+  description: z.string().trim().min(2).max(2000),
+  certification_type: z.string().trim().min(2).max(120),
+  category: z.string().trim().min(2).max(120),
+  duration: z.string().trim().max(120),
+  fee_ngn: z.number().int().min(0).max(100_000_000),
+  catalog_section: z.enum(['featured', 'certification', 'program']),
+  modules: z.number().int().min(0).max(500).nullable(),
+  lessons: z.number().int().min(0).max(5000).nullable(),
+  published: z.boolean(),
+});
+export const saveProgram = createServerFn({ method: 'POST' }).inputValidator((i: unknown) => programInput.parse(i)).handler(async ({ data }) => {
+  const db = await requireAdmin();
+  const { id, ...row } = data;
+  const res = id ? await db.from('programs').update(row).eq('id', id) : await db.from('programs').insert({ ...row, sort_order: 100 });
+  fail('Unable to save course.', res.error);
+  return { ok: true };
+});
+
+export const setPublished = createServerFn({ method: 'POST' }).inputValidator((i: unknown) => z.object({ id: uuid, published: z.boolean() }).parse(i)).handler(async ({ data }) => {
+  const db = await requireAdmin();
+  const { error } = await db.from('programs').update({ published: data.published }).eq('id', data.id);
+  fail('Unable to update course.', error);
+  return { ok: true };
+});
+
+export const courseContent = createServerFn({ method: 'GET' }).inputValidator((i: unknown) => z.object({ programId: uuid }).parse(i)).handler(async ({ data }) => {
+  const db = await requireAdmin();
+  const [mods, quizzes] = await Promise.all([
+    db.from('course_modules').select('*, course_lessons(*)').eq('program_id', data.programId).order('sort_order'),
+    db.from('quizzes').select('*, quiz_questions(*)').eq('program_id', data.programId).order('created_at'),
+  ]);
+  fail('Unable to load course content.', mods.error || quizzes.error);
+  const quizIds = (quizzes.data ?? []).map(q => q.id);
+  const attempts = quizIds.length ? await db.from('quiz_attempts').select('id,quiz_id,score,passed,completed_at,profiles(first_name,last_name,email)').in('quiz_id', quizIds).order('completed_at', { ascending: false }) : { data: [], error: null };
+  fail('Unable to load scores.', attempts.error);
+  return {
+    modules: (mods.data ?? []).map(m => ({ ...m, course_lessons: [...m.course_lessons].sort((a, b) => a.sort_order - b.sort_order) })),
+    quizzes: (quizzes.data ?? []).map(q => ({ ...q, quiz_questions: [...q.quiz_questions].sort((a, b) => a.sort_order - b.sort_order), attempts: (attempts.data ?? []).filter(a => a.quiz_id === q.id) })),
+  };
+});
+
+export const saveModule = createServerFn({ method: 'POST' }).inputValidator((i: unknown) => z.object({ id: uuid.optional(), program_id: uuid, title: z.string().trim().min(1).max(200), sort_order: z.number().int() }).parse(i)).handler(async ({ data }) => {
+  const db = await requireAdmin();
+  const { id, ...row } = data;
+  const res = id ? await db.from('course_modules').update({ title: row.title }).eq('id', id) : await db.from('course_modules').insert(row);
+  fail('Unable to save module.', res.error);
+  return { ok: true };
+});
+
+const tables = ['course_modules', 'course_lessons', 'quizzes', 'quiz_questions'] as const;
+export const deleteItem = createServerFn({ method: 'POST' }).inputValidator((i: unknown) => z.object({ table: z.enum(tables), id: uuid }).parse(i)).handler(async ({ data }) => {
+  const db = await requireAdmin();
+  const { error } = await db.from(data.table).delete().eq('id', data.id);
+  fail('Unable to delete.', error);
+  return { ok: true };
+});
+
+export const reorder = createServerFn({ method: 'POST' }).inputValidator((i: unknown) => z.object({ table: z.enum(['course_modules', 'course_lessons']), ids: z.array(uuid).max(500) }).parse(i)).handler(async ({ data }) => {
+  const db = await requireAdmin();
+  const results = await Promise.all(data.ids.map((id, index) => db.from(data.table).update({ sort_order: index }).eq('id', id)));
+  fail('Unable to reorder.', results.find(r => r.error)?.error);
+  return { ok: true };
+});
+
+export const saveLesson = createServerFn({ method: 'POST' }).inputValidator((i: unknown) => z.object({
+  id: uuid.optional(), module_id: uuid, title: z.string().trim().min(1).max(200),
+  content_type: z.enum(['text', 'video', 'pdf', 'presentation', 'file']), body: z.string().max(20000).nullable(),
+  file_path: z.string().max(500).nullable(), file_name: z.string().max(300).nullable(), sort_order: z.number().int(),
+}).parse(i)).handler(async ({ data }) => {
+  const db = await requireAdmin();
+  const { id, ...row } = data;
+  const res = id ? await db.from('course_lessons').update(row).eq('id', id) : await db.from('course_lessons').insert(row);
+  fail('Unable to save lesson.', res.error);
+  return { ok: true };
+});
+
+export const createUploadUrl = createServerFn({ method: 'POST' }).inputValidator((i: unknown) => z.object({ fileName: z.string().min(1).max(300) }).parse(i)).handler(async ({ data }) => {
+  const db = await requireAdmin();
+  const safe = data.fileName.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-120);
+  const path = `${crypto.randomUUID()}/${safe}`;
+  const { data: signed, error } = await db.storage.from('course-materials').createSignedUploadUrl(path);
+  fail('Unable to prepare upload.', error);
+  return { path, token: signed!.token };
+});
+
+export const fileLink = createServerFn({ method: 'POST' }).inputValidator((i: unknown) => z.object({ path: z.string().max(500) }).parse(i)).handler(async ({ data }) => {
+  const db = await requireAdmin();
+  const { data: signed, error } = await db.storage.from('course-materials').createSignedUrl(data.path, 600);
+  fail('Unable to open file.', error);
+  return { url: signed!.signedUrl };
+});
+
+export const saveQuiz = createServerFn({ method: 'POST' }).inputValidator((i: unknown) => z.object({
+  id: uuid.optional(), program_id: uuid, module_id: uuid.nullable(), kind: z.enum(['module', 'final']),
+  title: z.string().trim().min(1).max(200), pass_mark: z.number().int().min(0).max(100), time_limit_minutes: z.number().int().min(1).max(1440).nullable(),
+}).parse(i)).handler(async ({ data }) => {
+  const db = await requireAdmin();
+  const { id, ...row } = data;
+  const res = id ? await db.from('quizzes').update(row).eq('id', id) : await db.from('quizzes').insert(row);
+  fail('Unable to save quiz.', res.error);
+  return { ok: true };
+});
+
+export const saveQuestion = createServerFn({ method: 'POST' }).inputValidator((i: unknown) => z.object({
+  id: uuid.optional(), quiz_id: uuid, prompt: z.string().trim().min(1).max(2000),
+  options: z.array(z.string().trim().min(1).max(500)).min(2).max(8), correct_index: z.number().int().min(0), sort_order: z.number().int(),
+}).refine(q => q.correct_index < q.options.length, 'Choose the correct answer').parse(i)).handler(async ({ data }) => {
+  const db = await requireAdmin();
+  const { id, ...row } = data;
+  const res = id ? await db.from('quiz_questions').update(row).eq('id', id) : await db.from('quiz_questions').insert(row);
+  fail('Unable to save question.', res.error);
+  return { ok: true };
+});

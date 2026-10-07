@@ -101,5 +101,6 @@ function CourseStepper({ data, free, busy, assessmentOpen, onDone, onBegin, onNo
       {showFinal && finals.map(q => <div key={q.id} className="border-y py-8"><h2 className="text-2xl font-bold">Final Examination</h2><p className="my-4 text-sm text-muted-foreground">{free ? '50 questions · Pass mark: 70%' : `Pass mark: ${q.pass_mark}%${q.time_limit_minutes ? ` · ${q.time_limit_minutes} minutes` : ''}`}</p>{data.attempts.find(a => a.quiz_id === q.id) && <p className="mb-4 text-sm">Last score: {data.attempts.find(a => a.quiz_id === q.id)?.score}%</p>}<div className="flex flex-wrap gap-3">{steps.length > 0 && <Button variant="ghost" onClick={() => setIdx(steps.length - 1)}><ArrowLeft />Previous</Button>}<Button disabled={busy || assessmentOpen} onClick={() => free ? onBegin(q.id) : onNotice(q.id)}>Start examination</Button></div></div>)}
       {showFinal && finals.length === 0 && <p className="border bg-card p-8 text-center text-muted-foreground">The final examination will appear here soon.</p>}
     </div>
+    </div>
   </div>;
 }

@@ -140,7 +140,7 @@ function RootComponent() {
       <AcademyHeader />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
-      <footer className="academy-footer"><div className="site-width flex flex-wrap items-center justify-between gap-4"><span>© {new Date().getFullYear()} Signal Connect Africa Academy</span><span>Learning. Opportunity. Impact.</span></div></footer>
+      <footer className="academy-footer"><div className="site-width flex flex-wrap items-center justify-between gap-4"><span>© {new Date().getFullYear()} Signal Connect Africa Academy</span><Link to="/admin" className="footer-quiet">Learning. Opportunity. Impact.</Link></div></footer>
       </AcademyUserContext.Provider>
     </QueryClientProvider>
   );

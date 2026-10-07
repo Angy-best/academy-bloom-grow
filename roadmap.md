@@ -1,7 +1,7 @@
 # Academy roadmap
-- [ ] Make course contents a left-side collapsible panel on mobile and desktop.
-- [ ] Prevent signed-in header states from showing Log In or Sign Up.
-- [ ] Add confirmed per-program removal from My Learning with all course progress deleted.
+- [x] Make course contents a left-side collapsible panel on mobile and desktop.
+- [x] Prevent signed-in header states from showing Log In or Sign Up.
+- [x] Add confirmed per-program removal from My Learning with all course progress deleted.
 - [x] Land learners on Available Certifications before enrolment and My Learning once a course is started; Log Out moved into Profile — verified with a signed-up learner account.
 - [x] Remove recurring checks and limit curriculum generation to explicit requests with saved progress; idle admin check made zero recurring requests.
 - [x] Add unpublished-course deletion with confirmation and server-side safeguards; published deletion rejected.

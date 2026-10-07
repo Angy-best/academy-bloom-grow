@@ -187,3 +187,20 @@ export const saveQuestion = createServerFn({ method: 'POST' }).inputValidator((i
   fail('Unable to save question.', res.error);
   return { ok: true };
 });
+
+export const adminRevenue = createServerFn({ method: 'POST' })
+  .inputValidator((i: unknown) => z.object({ from: z.string().datetime(), to: z.string().datetime() }).parse(i))
+  .handler(async ({ data }) => {
+    const db = await requireAdmin();
+    const [programs, payments] = await Promise.all([
+      db.from('programs').select('id,title,fee_ngn').gt('fee_ngn', 0).order('sort_order'),
+      db.from('payments').select('program_id,amount_ngn').eq('status', 'paid').gte('paid_at', data.from).lt('paid_at', data.to),
+    ]);
+    fail('Unable to load revenue.', programs.error || payments.error);
+    const byProgram = new Map<string, { total: number; count: number }>();
+    for (const p of payments.data ?? []) { const c = byProgram.get(p.program_id) ?? { total: 0, count: 0 }; c.total += p.amount_ngn; c.count++; byProgram.set(p.program_id, c); }
+    return {
+      total: (payments.data ?? []).reduce((s, p) => s + p.amount_ngn, 0),
+      courses: (programs.data ?? []).map(p => ({ id: p.id, title: p.title, fee_ngn: p.fee_ngn, total: byProgram.get(p.id)?.total ?? 0, sales: byProgram.get(p.id)?.count ?? 0 })),
+    };
+  });

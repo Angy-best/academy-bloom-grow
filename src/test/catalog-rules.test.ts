@@ -19,3 +19,10 @@ describe('Academy catalog rules',()=>{
  it.each(catalog.filter(p=>p.catalog_section==='program'))('$title has five modules and 25 lessons',p=>{expect(p.modules).toBe(5);expect(p.lessons).toBe(25);});
  it('stores all five distinction rewards including the exact HP device',()=>expect(catalog[0]?.distinction_rewards).toEqual(['Full refund of the certification fee','One HP device: HP ProBook 11 X360-TOUCHSCREEN Intel Celeron 128GB SSD-4GB RAM WINDOWS10 Pro','1 Month Premium Membership','An additional professional certification','SCA Badge of Honour']));
 });
+import { isCourseLocked } from '@/lib/catalog-rules';
+describe('course access', () => {
+  it('opens every course while payments are off', () => { expect(isCourseLocked(150000, false, false)).toBe(false); });
+  it('locks unpaid paid courses once payments are on', () => { expect(isCourseLocked(150000, false, true)).toBe(true); });
+  it('keeps free courses open once payments are on', () => { expect(isCourseLocked(0, false, true)).toBe(false); });
+  it('opens paid courses after payment', () => { expect(isCourseLocked(150000, true, true)).toBe(false); });
+});

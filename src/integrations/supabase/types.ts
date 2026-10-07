@@ -183,6 +183,48 @@ export type Database = {
           },
         ]
       }
+      payments: {
+        Row: {
+          amount_ngn: number
+          id: string
+          paid_at: string
+          program_id: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          amount_ngn: number
+          id?: string
+          paid_at?: string
+          program_id: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          amount_ngn?: number
+          id?: string
+          paid_at?: string
+          program_id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "programs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string

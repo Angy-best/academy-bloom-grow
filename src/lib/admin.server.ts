@@ -9,7 +9,7 @@ function sessionConfig() {
     password,
     name: 'sca-console',
     maxAge: 60 * 60 * 8,
-    cookie: { httpOnly: true, secure: true, sameSite: 'strict' as const, path: '/' },
+    cookie: { httpOnly: true, secure: true, sameSite: 'none' as const, partitioned: true, path: '/' },
   };
 }
 

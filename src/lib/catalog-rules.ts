@@ -12,3 +12,8 @@ export function qualification(score: number, pass: number, distinction: number) 
   if (score >= distinction) return 'distinction';
   return score >= pass ? 'certified' : 'not-qualified';
 }
+/** Online payments are not live yet; while false every published course is open to signed-in learners. */
+export const PAYMENTS_ENABLED = false;
+export function isCourseLocked(feeNgn: number, hasPaid: boolean, paymentsEnabled = PAYMENTS_ENABLED) {
+  return paymentsEnabled && feeNgn > 0 && !hasPaid;
+}

@@ -1,4 +1,5 @@
 # Academy roadmap
+- [x] Land learners on Available Certifications before enrolment and My Learning once a course is started; Log Out moved into Profile — verified with a signed-up learner account.
 - [x] Remove recurring checks and limit curriculum generation to explicit requests with saved progress; idle admin check made zero recurring requests.
 - [x] Add unpublished-course deletion with confirmation and server-side safeguards; published deletion rejected.
 - [x] Add title-specific free-course preparation, module quizzes and final exams; leadership course has 5 modules, 25 lessons, five quizzes and 50 final questions.

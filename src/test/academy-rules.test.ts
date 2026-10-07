@@ -1,5 +1,6 @@
 import { describe,it,expect } from 'vitest';
 import { signupSchema, certificateId, passwordSchema } from '@/lib/academy-schemas';
+import { defaultDashboardView } from '@/lib/dashboard-view';
 const valid={first_name:'Jane',last_name:'Smith',email:'jane@example.com',phone:'',password:'Password123',confirm_password:'Password123'};
 describe('Academy rules',()=>{
  it('allows signup without a phone number',()=>expect(signupSchema.safeParse(valid).success).toBe(true));
@@ -9,4 +10,11 @@ describe('Academy rules',()=>{
  it('requires the former password for a password change',()=>expect(passwordSchema.safeParse({current_password:'',password:'Password123'}).success).toBe(false));
  it('accepts the stated certificate ID',()=>expect(certificateId('SCA-PFA-2026-00124')).toBe('SCA-PFA-2026-00124'));
  it('extracts certificate IDs from verification links',()=>expect(certificateId('https://academy.example/verify?certificate=SCA-PFA-2026-00124')).toBe('SCA-PFA-2026-00124'));
+});
+describe('Academy dashboard default section',()=>{
+ it('shows Available Certifications when nothing has been enrolled in',()=>expect(defaultDashboardView(0)).toBe('available'));
+ it('shows My Learning once a course has been enrolled in',()=>expect(defaultDashboardView(1)).toBe('my'));
+ it('keeps My Learning for a learner with many enrollments',()=>expect(defaultDashboardView(3)).toBe('my'));
+ it('honours an explicitly opened section with no enrollments',()=>expect(defaultDashboardView(0,'profile')).toBe('profile'));
+ it('honours an explicitly opened section with enrollments',()=>expect(defaultDashboardView(2,'available')).toBe('available'));
 });

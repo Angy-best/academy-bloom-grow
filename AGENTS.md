@@ -18,3 +18,7 @@
 
 - Store catalog fees, ratings, grouping and eligibility on program rows; render the same focused catalog component publicly and under Available Certifications to avoid divergent offering details.
 - The admin console uses a shared username/password held in server secrets with an encrypted session cookie; every admin server function checks that session before using the privileged client, because admins are not Academy learner accounts.
+- Delete unpublished courses by tombstoning their catalog row through a service-only atomic function; this preserves enrollments, exam history and issued certificate verification.
+- Score free assessments and issue certificates in owner-authenticated atomic database functions with private answer snapshots; clients cannot provide scores, names or certificate identifiers.
+- Prepare free curricula one saved stage per explicit admin request, with leased single-flight processing and atomic saves; no recurring schedules or status polling may spend credits unattended.
+- Render certificate previews and PNG downloads from the same vector artwork and semantic tokens; personalized fields remain identical in the preview and download.

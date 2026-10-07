@@ -1,8 +1,11 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
+import { queryOptions, useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { ArrowLeft, FileText, PlayCircle, Lock, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { getCourseLessons } from '@/lib/learn.functions';
+import { getCourseLessons, completeLesson, startAssessment } from '@/lib/learn.functions';
+import { isFreeCourse, type Assessment } from '@/lib/free-course-rules';
+import { AssessmentPanel } from '@/components/academy/assessment';
 import { academyHead } from '@/lib/academy-queries';
 
 const courseQuery = (programId: string) => queryOptions({ queryKey: ['course-lessons', programId], queryFn: () => getCourseLessons({ data: { programId } }) });
@@ -18,6 +21,9 @@ export const Route = createFileRoute('/_authenticated/learn/$programId')({
 function Learn() {
   const { programId } = Route.useParams();
   const { data } = useSuspenseQuery(courseQuery(programId));
+  const qc=useQueryClient();const [assessment,setAssessment]=useState<Assessment|null>(null);const [message,setMessage]=useState('');const [busy,setBusy]=useState(false);
+  async function begin(quizId:string){setBusy(true);setMessage('');try{setAssessment(await startAssessment({data:{quizId}}));}catch(e){setMessage(e instanceof Error?e.message:'Unable to open assessment.');}finally{setBusy(false);}}
+  async function done(lessonId:string){setBusy(true);try{await completeLesson({data:{lessonId}});await qc.invalidateQueries({queryKey:['course-lessons',programId]});await qc.invalidateQueries({queryKey:['academy-account']});}catch(e){setMessage(e instanceof Error?e.message:'Unable to record progress.');}finally{setBusy(false);}}
   const back = <Button asChild variant="ghost"><Link to="/dashboard" search={{ view: 'my' }}><ArrowLeft />My Academy</Link></Button>;
   if (!data) return <main className="site-width py-16">{back}<p className="mt-6">This course isn’t available.</p></main>;
   return <main className="site-width py-12">
@@ -27,15 +33,22 @@ function Learn() {
     <p className="mt-4 max-w-2xl text-muted-foreground">{data.program.description}</p>
     {data.locked ? <div className="mt-10 border bg-card p-8 text-center"><Lock className="mx-auto text-primary" /><p className="mt-4 font-semibold">Complete payment to unlock this course.</p></div>
       : data.modules.length === 0 ? <p className="mt-10 border bg-card p-8 text-center text-muted-foreground">Lessons for this course will appear here soon.</p>
-      : <div className="mt-10 space-y-8">{data.modules.map((m, i) => <section key={m.id} className="border bg-card p-6">
+       : <div className="mt-10 space-y-8">{data.modules.map((m, i) => <section key={m.id} className="border-t pt-6">
         <h2 className="text-xl font-bold">Module {i + 1}: {m.title}</h2>
+        {m.introduction&&<p className="mt-3 text-sm leading-relaxed text-muted-foreground">{m.introduction}</p>}
         <ol className="mt-5 space-y-6">{m.lessons.map((l, j) => <li key={l.id} className="border-t pt-5">
           <h3 className="flex items-center gap-2 font-semibold">{l.content_type === 'video' ? <PlayCircle size={18} className="text-primary" /> : <FileText size={18} className="text-primary" />}{j + 1}. {l.title}</h3>
           {l.body && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{l.body}</p>}
           {l.url && l.content_type === 'video' && <video controls preload="metadata" src={l.url} className="mt-4 w-full max-w-3xl bg-muted" />}
           {l.url && l.content_type === 'pdf' && <iframe title={l.title} src={l.url} className="mt-4 h-[70vh] w-full border" />}
           {l.url && <Button asChild variant="outline" size="sm" className="mt-4"><a href={l.url} target="_blank" rel="noopener noreferrer"><Download />{l.file_name ?? 'Open file'}</a></Button>}
+          {isFreeCourse(data.program.fee_ngn,data.program.catalog_section)&&<Button variant="outline" size="sm" className="mt-4" disabled={busy||data.completedLessons.includes(l.id)} onClick={()=>done(l.id)}>{data.completedLessons.includes(l.id)?'Completed':'Mark lesson complete'}</Button>}
         </li>)}</ol>
+        {m.references.length>0&&<div className="mt-6 border-t pt-5"><h3 className="text-sm font-semibold">References &amp; Further Reading</h3><ul className="mt-2 space-y-2 text-sm">{m.references.filter(r=>r.url.startsWith('https://')).map(r=><li key={r.url}><a className="text-primary underline" href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a></li>)}</ul></div>}
+        {data.quizzes.filter(q=>q.module_id===m.id&&q.kind==='module').map(q=><div key={q.id} className="mt-6 flex flex-wrap items-center gap-3"><Button variant="outline" disabled={busy} onClick={()=>begin(q.id)}>Take module quiz</Button>{data.attempts.find(a=>a.quiz_id===q.id)&&<span className="text-sm">Last score: {data.attempts.find(a=>a.quiz_id===q.id)?.score}%</span>}</div>)}
       </section>)}</div>}
+    {data.quizzes.filter(q=>q.kind==='final').map(q=><div key={q.id} className="mt-10 border-y py-8"><h2 className="text-2xl font-bold">Final Examination</h2><p className="my-4 text-sm text-muted-foreground">50 questions · Pass mark: 70%</p><Button disabled={busy} onClick={()=>begin(q.id)}>Start final examination</Button></div>)}
+    {message&&<p role="alert" className="mt-5 text-sm text-destructive">{message}</p>}
+    {assessment&&<AssessmentPanel key={assessment.session_id} assessment={assessment} onDone={()=>{void qc.invalidateQueries({queryKey:['course-lessons',programId]});void qc.invalidateQueries({queryKey:['academy-account']});}}/>}
   </main>;
 }

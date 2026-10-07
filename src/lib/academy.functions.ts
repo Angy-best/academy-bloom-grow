@@ -16,7 +16,7 @@ export const verifyCertificate = createServerFn({method:'POST'}).inputValidator(
   const id=certificateId(data.value);
   const key=process.env['SUPABASE_PUBLISHABLE_KEY']!;
   const client=createClient<Database>(process.env['SUPABASE_URL']!,key,{auth:{persistSession:false},global:{fetch:(input,init)=>{const h=new Headers(init?.headers);if(key.startsWith('sb_')&&h.get('Authorization')===`Bearer ${key}`)h.delete('Authorization');h.set('apikey',key);return fetch(input,{...init,headers:h});}}});
-  const {data:rows,error}=await client.rpc('verify_academy_certificate',{lookup_id:id});
+  const {data:rows,error}=await client.rpc('verify_academy_certificate_details',{lookup_id:id});
   if(error)throw new Error('Verification is temporarily unavailable. Please try again.');
   return rows?.[0]??null;
 });

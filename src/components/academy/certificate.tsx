@@ -1,11 +1,50 @@
-import { Award } from 'lucide-react';
-export type CertificateData={certificate_id:string;holder_name:string;certification:string;issued_at:string;status:string;image_url:string|null};
-export function CertificatePreview({certificate:c}:{certificate:CertificateData}){
- if(c.image_url)return <img className="w-full" src={c.image_url} alt={`${c.certification} certificate awarded to ${c.holder_name}`}/>;
- return <div className="certificate-paper"><div className="certificate-inner"><div className="flex items-center justify-center gap-2 text-primary"><Award size={24}/><span className="text-xs font-bold uppercase">Signal Connect Africa Academy</span></div><p className="mt-6 text-xs uppercase text-muted-foreground">Certificate of achievement</p><p className="mt-5 text-xs text-muted-foreground">This certifies that</p><h3 className="mt-2 text-2xl font-bold">{c.holder_name}</h3><p className="mt-4 text-xs text-muted-foreground">has successfully earned the certification in</p><p className="mt-2 text-lg font-semibold text-primary">{c.certification}</p><div className="mt-7 flex justify-between gap-3 border-t pt-3 text-[10px] text-muted-foreground"><span>{new Date(c.issued_at+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</span><span>{c.certificate_id}</span></div></div></div>;
+import { useEffect, useState } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+export type CertificateData = { certificate_id: string; holder_name: string; certification: string; issued_at: string; status: string; image_url: string | null; exam_score?: number | null };
+export function verificationLink(c: CertificateData, origin: string) { return `${origin}/?certificate=${encodeURIComponent(c.certificate_id)}`; }
+function lines(text: string, limit: number) {
+ const result: string[] = []; let current = '';
+ for (const word of text.split(/\s+/)) { if (current && (current + ' ' + word).length > limit) { result.push(current); current = word; } else current += (current ? ' ' : '') + word; }
+ if (current) result.push(current); return result;
 }
-export async function downloadCertificate(c:CertificateData){
- if(c.image_url){const response=await fetch(c.image_url);if(!response.ok)throw new Error('Unable to download certificate');const url=URL.createObjectURL(await response.blob());const a=document.createElement('a');a.href=url;a.download=c.certificate_id+'.png';a.click();URL.revokeObjectURL(url);return;}
- const canvas=document.createElement('canvas');canvas.width=1600;canvas.height=1100;const ctx=canvas.getContext('2d');if(!ctx)return;
- const root=getComputedStyle(document.documentElement);ctx.fillStyle=root.getPropertyValue('--certificate-canvas').trim();ctx.fillRect(0,0,1600,1100);ctx.strokeStyle=root.getPropertyValue('--certificate-ink').trim();ctx.lineWidth=6;ctx.strokeRect(45,45,1510,1010);ctx.fillStyle=root.getPropertyValue('--certificate-ink').trim();ctx.textAlign='center';ctx.font='bold 32px Arial';ctx.fillText('SIGNAL CONNECT AFRICA ACADEMY',800,170);ctx.font='48px Arial';ctx.fillText('Certificate of Achievement',800,310);ctx.font='26px Arial';ctx.fillText('This certifies that',800,420);ctx.font='bold 64px Arial';ctx.fillText(c.holder_name,800,535,1400);ctx.font='26px Arial';ctx.fillText('has successfully earned the certification in',800,630);ctx.font='bold 40px Arial';ctx.fillText(c.certification,800,720,1400);ctx.font='24px Arial';ctx.fillText(c.certificate_id+'  •  '+c.issued_at,800,910);const a=document.createElement('a');a.download=c.certificate_id+'.png';a.href=canvas.toDataURL('image/png');a.click();
+function CertificateArtwork({ certificate: c, origin = '' }: { certificate: CertificateData; origin?: string }) {
+ const nameLines = lines(c.holder_name, 39), titleLines = lines(c.certification, 49);
+ const nameSize = Math.max(25, Math.min(52, 1100 / Math.max(...nameLines.map(l => l.length), 1)));
+ const date = new Date(c.issued_at + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+ return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" role="img" aria-label={`${c.certification} certificate awarded to ${c.holder_name}`} className="certificate-artwork">
+  <rect width="1200" height="840" fill="var(--certificate-ink)" /><rect x="16" y="16" width="1168" height="808" fill="var(--certificate-canvas)" />
+  <rect x="16" y="16" width="1168" height="172" fill="var(--certificate-ink)" /><rect x="16" y="180" width="1168" height="8" fill="var(--certificate-gold)" />
+  <g fill="var(--certificate-light)" fontFamily="Arial, sans-serif"><text x="76" y="82" fontSize="29" fontWeight="700">SIGNAL CONNECT</text><text x="76" y="121" fontSize="29" fontWeight="700">AFRICA ACADEMY</text><text x="76" y="153" fontSize="13">LEARNING. OPPORTUNITY. IMPACT.</text></g>
+  <circle cx="1050" cy="188" r="76" fill="var(--certificate-canvas)" stroke="var(--certificate-gold)" strokeWidth="5" /><circle cx="1050" cy="188" r="63" fill="none" stroke="var(--certificate-ink)" />
+  <g textAnchor="middle" fill="var(--certificate-ink)" fontFamily="Arial, sans-serif"><text x="1050" y="159" fontSize="11" fontWeight="700">SIGNAL CONNECT AFRICA</text><path d="m1050 170 7 13 15 2-11 10 3 15-14-7-14 7 3-15-11-10 15-2z" fill="var(--certificate-gold)" stroke="var(--certificate-ink)" /><text x="1050" y="231" fontSize="12" fontWeight="700">CERTIFIED</text></g>
+  <g fontFamily="Arial, sans-serif" fill="var(--certificate-text)"><text x="76" y="259" fontSize="16" fill="var(--certificate-ink)">PROFESSIONAL COURSE CERTIFICATE</text><text x="76" y="305" fontSize="18">This certifies that</text>
+   {nameLines.map((l, i) => <text key={i} x="76" y={355 + i * 50} fontSize={nameSize} fontWeight="700">{l}</text>)}
+   <text x="76" y={374 + nameLines.length * 50} fontSize="17">has successfully completed the course and passed the final examination in</text>
+   {titleLines.map((l, i) => <text key={i} x="76" y={417 + nameLines.length * 50 + i * 38} fontSize={Math.min(31, 1600 / Math.max(l.length, 1))} fontWeight="700" fill="var(--certificate-ink)">{l}</text>)}
+   <line x1="76" y1="615" x2="1124" y2="615" stroke="var(--certificate-rule)" />
+   <text x="76" y="649" fontSize="12">DATE ISSUED</text><text x="76" y="677" fontSize="18" fontWeight="700">{date}</text>
+   <text x="360" y="649" fontSize="12">FINAL EXAMINATION SCORE</text><text x="360" y="677" fontSize="18" fontWeight="700">{c.exam_score == null ? '—' : `${c.exam_score}%`}</text>
+   <text x="758" y="649" fontSize="12">ISSUING AUTHORITY</text><text x="758" y="677" fontSize="18" fontWeight="700">Academy Certification Office</text>
+   <text x="76" y="731" fontSize="12">CERTIFICATE NUMBER</text><text x="76" y="754" fontSize="15">{c.certificate_id}</text>
+   <text x="76" y="789" fontSize="12" fill="var(--certificate-ink)">{origin ? verificationLink(c, origin) : 'Verify at the Academy website using this certificate number.'}</text>
+  </g>
+ </svg>;
 }
+export function CertificatePreview({ certificate }: { certificate: CertificateData }) {
+ const [origin, setOrigin] = useState(''); useEffect(() => setOrigin(window.location.origin), []);
+ if (certificate.image_url) return <img className="w-full" src={certificate.image_url} alt={`${certificate.certification} certificate awarded to ${certificate.holder_name}`} />;
+ return <CertificateArtwork certificate={certificate} origin={origin} />;
+}
+export async function downloadCertificate(c: CertificateData) {
+ if (c.image_url) { const response = await fetch(c.image_url); if (!response.ok) throw new Error('Unable to download certificate'); saveBlob(await response.blob(), c.certificate_id + '.png'); return; }
+ let svg = renderToStaticMarkup(<CertificateArtwork certificate={c} origin={window.location.origin} />);
+ const root = getComputedStyle(document.documentElement);
+ for (const token of ['ink','canvas','gold','light','text','rule']) svg = svg.replaceAll(`var(--certificate-${token})`, root.getPropertyValue(`--certificate-${token}`).trim());
+ const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+ try {
+  const image = new Image(); image.src = url; await image.decode();
+  const canvas = document.createElement('canvas'); canvas.width = 2400; canvas.height = 1680; const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Unable to create certificate download.'); ctx.drawImage(image, 0, 0, 2400, 1680);
+  const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png')); if (!blob) throw new Error('Unable to download certificate.'); saveBlob(blob, c.certificate_id + '.png');
+ } finally { URL.revokeObjectURL(url); }
+}
+function saveBlob(blob: Blob, filename: string) { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }

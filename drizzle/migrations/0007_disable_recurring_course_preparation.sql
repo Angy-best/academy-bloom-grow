@@ -1,0 +1,4 @@
+CREATE OR REPLACE FUNCTION public.schedule_academy_curriculum(callback_secret text) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN RETURN; END; $$;
+CREATE OR REPLACE FUNCTION public.wake_academy_curriculum_queue() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN RETURN NEW; END; $$;
+CREATE OR REPLACE FUNCTION public.run_academy_curriculum_callback() RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE cid bigint; BEGIN SELECT jobid INTO cid FROM cron.job WHERE jobname='academy-free-course-preparation'; IF cid IS NOT NULL THEN PERFORM cron.unschedule(cid); END IF; RETURN; END; $$;
+COMMENT ON TABLE public.academy_job_config IS 'DEPRECATED: recurring course preparation disabled by owner; use explicit admin stage requests.';

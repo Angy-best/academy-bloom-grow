@@ -22,6 +22,13 @@
       "when": 1791389444160,
       "tag": "0002_admin_course_quiz",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1791390285184,
+      "tag": "0003_payments",
+      "breakpoints": true
     }
   ]
 }

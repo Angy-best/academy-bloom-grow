@@ -15,6 +15,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedLearnProgramIdRouteImport } from './routes/_authenticated/learn.$programId'
+import { Route as ApiPublicCurriculumRouteImport } from './routes/api/public/curriculum'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,11 @@ const AuthenticatedLearnProgramIdRoute =
     path: '/learn/$programId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicCurriculumRoute = ApiPublicCurriculumRouteImport.update({
+  id: '/api/public/curriculum',
+  path: '/api/public/curriculum',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -53,6 +59,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/learn/$programId': typeof AuthenticatedLearnProgramIdRoute
+  '/api/public/curriculum': typeof ApiPublicCurriculumRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -60,6 +67,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/learn/$programId': typeof AuthenticatedLearnProgramIdRoute
+  '/api/public/curriculum': typeof ApiPublicCurriculumRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -69,12 +77,25 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/learn/$programId': typeof AuthenticatedLearnProgramIdRoute
+  '/api/public/curriculum': typeof ApiPublicCurriculumRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/auth' | '/dashboard' | '/learn/$programId'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/auth'
+    | '/dashboard'
+    | '/learn/$programId'
+    | '/api/public/curriculum'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/auth' | '/dashboard' | '/learn/$programId'
+  to:
+    | '/'
+    | '/admin'
+    | '/auth'
+    | '/dashboard'
+    | '/learn/$programId'
+    | '/api/public/curriculum'
   id:
     | '__root__'
     | '/'
@@ -83,6 +104,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/dashboard'
     | '/_authenticated/learn/$programId'
+    | '/api/public/curriculum'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -90,6 +112,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
+  ApiPublicCurriculumRoute: typeof ApiPublicCurriculumRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -136,6 +159,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLearnProgramIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/curriculum': {
+      id: '/api/public/curriculum'
+      path: '/api/public/curriculum'
+      fullPath: '/api/public/curriculum'
+      preLoaderRoute: typeof ApiPublicCurriculumRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -157,6 +187,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
+  ApiPublicCurriculumRoute: ApiPublicCurriculumRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

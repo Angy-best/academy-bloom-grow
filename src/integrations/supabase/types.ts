@@ -14,10 +14,91 @@ export type Database = {
   }
   public: {
     Tables: {
+      academy_job_config: {
+        Row: {
+          callback_secret: string
+          callback_url: string
+          id: number
+        }
+        Insert: {
+          callback_secret: string
+          callback_url: string
+          id: number
+        }
+        Update: {
+          callback_secret?: string
+          callback_url?: string
+          id?: number
+        }
+        Relationships: []
+      }
+      assessment_sessions: {
+        Row: {
+          attempt_id: string | null
+          certificate_row_id: string | null
+          deadline: string | null
+          id: string
+          questions: Json
+          quiz_id: string
+          started_at: string
+          user_id: string
+        }
+        Insert: {
+          attempt_id?: string | null
+          certificate_row_id?: string | null
+          deadline?: string | null
+          id?: string
+          questions: Json
+          quiz_id: string
+          started_at?: string
+          user_id: string
+        }
+        Update: {
+          attempt_id?: string | null
+          certificate_row_id?: string | null
+          deadline?: string | null
+          id?: string
+          questions?: Json
+          quiz_id?: string
+          started_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assessment_sessions_attempt_id_fkey"
+            columns: ["attempt_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_attempts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assessment_sessions_certificate_row_id_fkey"
+            columns: ["certificate_row_id"]
+            isOneToOne: false
+            referencedRelation: "certificates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assessment_sessions_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "quizzes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assessment_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       certificates: {
         Row: {
           certificate_id: string
           certification: string
+          exam_score: number | null
           holder_name: string
           id: string
           image_url: string | null
@@ -29,6 +110,7 @@ export type Database = {
         Insert: {
           certificate_id: string
           certification: string
+          exam_score?: number | null
           holder_name: string
           id?: string
           image_url?: string | null
@@ -40,6 +122,7 @@ export type Database = {
         Update: {
           certificate_id?: string
           certification?: string
+          exam_score?: number | null
           holder_name?: string
           id?: string
           image_url?: string | null
@@ -113,22 +196,28 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          introduction: string | null
           program_id: string
           sort_order: number
+          source_references: Json
           title: string
         }
         Insert: {
           created_at?: string
           id?: string
+          introduction?: string | null
           program_id: string
           sort_order?: number
+          source_references?: Json
           title: string
         }
         Update: {
           created_at?: string
           id?: string
+          introduction?: string | null
           program_id?: string
           sort_order?: number
+          source_references?: Json
           title?: string
         }
         Relationships: [
@@ -136,6 +225,47 @@ export type Database = {
             foreignKeyName: "course_modules_program_id_fkey"
             columns: ["program_id"]
             isOneToOne: false
+            referencedRelation: "programs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      curriculum_jobs: {
+        Row: {
+          error_message: string | null
+          id: string
+          lease_until: string | null
+          outline: Json | null
+          program_id: string
+          status: string
+          step: number
+          updated_at: string
+        }
+        Insert: {
+          error_message?: string | null
+          id?: string
+          lease_until?: string | null
+          outline?: Json | null
+          program_id: string
+          status?: string
+          step?: number
+          updated_at?: string
+        }
+        Update: {
+          error_message?: string | null
+          id?: string
+          lease_until?: string | null
+          outline?: Json | null
+          program_id?: string
+          status?: string
+          step?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "curriculum_jobs_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: true
             referencedRelation: "programs"
             referencedColumns: ["id"]
           },
@@ -176,6 +306,39 @@ export type Database = {
           },
           {
             foreignKeyName: "enrollments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lesson_progress: {
+        Row: {
+          completed_at: string
+          lesson_id: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          lesson_id: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          lesson_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_progress_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "course_lessons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lesson_progress_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -257,6 +420,7 @@ export type Database = {
           catalog_section: string
           category: string
           certification_type: string
+          deleted_at: string | null
           description: string
           designed_for: string | null
           distinction_rewards: string[]
@@ -281,6 +445,7 @@ export type Database = {
           catalog_section?: string
           category: string
           certification_type: string
+          deleted_at?: string | null
           description: string
           designed_for?: string | null
           distinction_rewards?: string[]
@@ -305,6 +470,7 @@ export type Database = {
           catalog_section?: string
           category?: string
           certification_type?: string
+          deleted_at?: string | null
           description?: string
           designed_for?: string | null
           distinction_rewards?: string[]
@@ -457,11 +623,64 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_curriculum_job: {
+        Args: { target_program?: string }
+        Returns: {
+          error_message: string | null
+          id: string
+          lease_until: string | null
+          outline: Json | null
+          program_id: string
+          status: string
+          step: number
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "curriculum_jobs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      complete_academy_lesson: {
+        Args: { target_lesson: string }
+        Returns: undefined
+      }
+      delete_unpublished_academy_course: {
+        Args: { course_id: string }
+        Returns: undefined
+      }
+      run_academy_curriculum_callback: { Args: never; Returns: undefined }
+      schedule_academy_curriculum: {
+        Args: { callback_secret: string }
+        Returns: undefined
+      }
+      start_academy_assessment: { Args: { target_quiz: string }; Returns: Json }
+      store_curriculum_step: {
+        Args: { expected_step: number; job_id: string; payload: Json }
+        Returns: undefined
+      }
+      submit_academy_assessment: {
+        Args: { answers: number[]; target_session: string }
+        Returns: Json
+      }
       verify_academy_certificate: {
         Args: { lookup_id: string }
         Returns: {
           certificate_id: string
           certification: string
+          holder_name: string
+          image_url: string
+          issued_at: string
+          status: string
+        }[]
+      }
+      verify_academy_certificate_details: {
+        Args: { lookup_id: string }
+        Returns: {
+          certificate_id: string
+          certification: string
+          exam_score: number
           holder_name: string
           image_url: string
           issued_at: string

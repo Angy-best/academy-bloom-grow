@@ -1,4 +1,8 @@
 # Academy roadmap
+- [ ] Add unpublished-course deletion with confirmation and server-side safeguards.
+- [ ] Add title-specific automatic free-course curricula, module quizzes and final exams.
+- [ ] Reveal branded certificates at 70% with unique IDs, scores, verification and downloads.
+- [ ] Verify admin deletion and learner pass/fail flows.
 - [x] Replace placeholder catalog with the nine supplied offerings and persist fees, ratings, sections and featured requirements.
 - [x] Add stable All/Free/Paid dashboard filtering and three catalog sections.
 - [x] Test catalog values, filters and qualification boundaries; shared public catalog and selected-program flow verified with 29 passing tests.

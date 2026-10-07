@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
-import { adminPrograms, saveProgram, setPublished, courseContent, saveModule, saveLesson, deleteItem, reorder, createUploadUrl, fileLink } from '@/lib/admin.functions';
+import { adminPrograms, saveProgram, setPublished, courseContent, saveModule, saveLesson, deleteItem, reorder, createUploadUrl, fileLink, deleteCourse, curriculumStatus, prepareCurriculum } from '@/lib/admin.functions';
 import { formatFee } from '@/lib/catalog-rules';
 
 type Program = Awaited<ReturnType<typeof adminPrograms>>[number];
@@ -15,7 +15,7 @@ type Lesson = Content['modules'][number]['course_lessons'][number];
 
 export function useAdminPrograms() { return useQuery({ queryKey: ['admin-programs'], queryFn: () => adminPrograms() }); }
 export function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block text-sm"><span className="mb-2 block font-medium">{label}</span>{children}</label>; }
-export function move<T>(list: T[], i: number, d: number) { const n = [...list]; const j = i + d; if (j < 0 || j >= n.length) return n; [n[i], n[j]] = [n[j]!, n[i]!]; return n; }
+export function move<T>(list: T[], i: number, d: number) { const n = [...list]; const j = i + d; const a = n[i], b = n[j]; if (j < 0 || j >= n.length || a === undefined || b === undefined) return n; n[i] = b; n[j] = a; return n; }
 
 export function CourseManager() {
   const qc = useQueryClient();
@@ -23,6 +23,12 @@ export function CourseManager() {
   const [editing, setEditing] = useState<Program | 'new' | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
+  const [deleting, setDeleting] = useState<Program | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [preparing, setPreparing] = useState<string | null>(null);
+  const { data: jobs = [] } = useQuery({ queryKey: ['admin-curricula'], queryFn: () => curriculumStatus(), refetchInterval: 10000 });
+  async function removeCourse() { if (!deleting) return; setBusy(true); try { await deleteCourse({ data: { id: deleting.id } }); setDeleting(null); setMsg('Course deleted. Existing learner achievements are retained.'); await qc.invalidateQueries(); } catch (e) { setMsg(e instanceof Error ? e.message : 'Unable to delete course.'); } finally { setBusy(false); } }
+  async function prepare(id: string) { setPreparing(id); try { await prepareCurriculum({ data: { id, resume: true } }); setMsg('Course preparation is underway. The five modules and final examination will be saved automatically.'); await qc.invalidateQueries({ queryKey: ['admin-curricula'] }); } catch (e) { setMsg(e instanceof Error ? e.message : 'Course preparation failed.'); } finally { setPreparing(null); } }
   async function toggle(p: Program) { await setPublished({ data: { id: p.id, published: !p.published } }); await qc.invalidateQueries({ queryKey: ['admin-programs'] }); }
   if (isLoading) return <p className="text-sm text-muted-foreground">Loading courses…</p>;
   return <div className="space-y-8">
@@ -30,10 +36,12 @@ export function CourseManager() {
     {msg && <p role="status" className="border-l-2 border-primary pl-4 text-sm">{msg}</p>}
     <div className="space-y-4">{programs.map(p => <article key={p.id} className="border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-4 p-5"><div><p className="text-xs font-medium uppercase text-primary">{p.catalog_section} · {p.published ? 'Published' : 'Hidden'}</p><h2 className="mt-1 text-lg font-bold">{p.title}</h2><p className="text-sm text-muted-foreground">{formatFee(p.fee_ngn)} · {p.category}</p></div>
-        <div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={() => setEditing(p)}><Pencil />Edit</Button><Button variant="outline" size="sm" onClick={() => toggle(p)}>{p.published ? 'Unpublish' : 'Publish'}</Button><Button size="sm" onClick={() => setOpen(open === p.id ? null : p.id)}>{open === p.id ? 'Close content' : 'Modules & lessons'}</Button></div></div>
+        <div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={() => setEditing(p)}><Pencil />Edit</Button><Button variant="outline" size="sm" onClick={() => toggle(p)}>{p.published ? 'Unpublish' : 'Publish'}</Button><Button size="sm" onClick={() => setOpen(open === p.id ? null : p.id)}>{open === p.id ? 'Close content' : 'Modules & lessons'}</Button>{!p.published && <Button size="icon" variant="ghost" className="text-destructive" aria-label={`Delete ${p.title}`} title="Delete unpublished course" onClick={() => setDeleting(p)}><Trash2 /></Button>}</div></div>
+      {p.fee_ngn === 0 && p.catalog_section !== 'featured' && <div className="flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3 text-sm"><span>Course preparation: {jobs.find(j => j.program_id === p.id)?.status ?? 'Not started'} {jobs.find(j => j.program_id === p.id)?.step ? `· ${Math.min(jobs.find(j => j.program_id === p.id)?.step ?? 0, 7)}/7 stages` : ''}</span>{jobs.find(j => j.program_id === p.id)?.status !== 'completed' && <Button variant="outline" size="sm" disabled={preparing !== null} onClick={() => prepare(p.id)}>{preparing === p.id ? 'Preparing…' : 'Prepare free course'}</Button>}{jobs.find(j => j.program_id === p.id)?.error_message && <p role="alert" className="w-full text-destructive">{jobs.find(j => j.program_id === p.id)?.error_message}</p>}</div>}
       {open === p.id && <ContentEditor programId={p.id} onMessage={setMsg} />}
     </article>)}</div>
     {editing && <ProgramForm program={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSaved={async () => { setEditing(null); setMsg('Course saved.'); await qc.invalidateQueries({ queryKey: ['admin-programs'] }); }} />}
+    <Dialog open={!!deleting} onOpenChange={o => { if (!o && !busy) setDeleting(null); }}><DialogContent><DialogTitle>Delete unpublished course?</DialogTitle><DialogDescription>“{deleting?.title}” will be removed from Course Management and the catalog. Existing learner records and earned certificates will be retained.</DialogDescription><div className="flex justify-end gap-3"><Button variant="outline" disabled={busy} onClick={() => setDeleting(null)}>Cancel</Button><Button variant="destructive" disabled={busy} onClick={removeCourse}><Trash2 />{busy ? 'Deleting…' : 'Delete course'}</Button></div></DialogContent></Dialog>
   </div>;
 }
 
@@ -75,7 +83,7 @@ function ContentEditor({ programId, onMessage }: { programId: string; onMessage:
   return <div className="space-y-4 border-t bg-background p-5">
     {mods.map((m, i) => <div key={m.id} className="border p-4">
       <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">Module {i + 1}: {m.title}</h3><div className="flex gap-1"><Button size="icon" variant="ghost" aria-label="Move up" onClick={async () => { await reorder({ data: { table: 'course_modules', ids: move(mods, i, -1).map(x => x.id) } }); await refresh(); }}><ArrowUp /></Button><Button size="icon" variant="ghost" aria-label="Move down" onClick={async () => { await reorder({ data: { table: 'course_modules', ids: move(mods, i, 1).map(x => x.id) } }); await refresh(); }}><ArrowDown /></Button><Button size="icon" variant="ghost" aria-label="Rename" onClick={() => rename(m.id, m.title)}><Pencil /></Button><Button size="icon" variant="ghost" aria-label="Delete module" onClick={() => remove('course_modules', m.id)}><Trash2 /></Button></div></div>
-      <ol className="mt-3 space-y-2">{m.course_lessons.map((l, j) => <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 bg-muted px-3 py-2 text-sm"><span>{j + 1}. {l.title} <span className="text-xs uppercase text-muted-foreground">· {l.content_type}</span>{l.file_path && <button className="ml-2 text-primary" onClick={() => open(l.file_path!)}><Paperclip className="inline" size={14} /> {l.file_name}</button>}</span>
+      <ol className="mt-3 space-y-2">{m.course_lessons.map((l, j) => <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 bg-muted px-3 py-2 text-sm"><span>{j + 1}. {l.title} <span className="text-xs uppercase text-muted-foreground">· {l.content_type}</span>{l.file_path && <Button variant="link" className="ml-2 text-primary" onClick={() => { if (l.file_path) void open(l.file_path); }}><Paperclip className="inline" size={14} /> {l.file_name}</Button>}</span>
         <span className="flex gap-1"><Button size="icon" variant="ghost" aria-label="Move up" onClick={async () => { await reorder({ data: { table: 'course_lessons', ids: move(m.course_lessons, j, -1).map(x => x.id) } }); await refresh(); }}><ArrowUp /></Button><Button size="icon" variant="ghost" aria-label="Move down" onClick={async () => { await reorder({ data: { table: 'course_lessons', ids: move(m.course_lessons, j, 1).map(x => x.id) } }); await refresh(); }}><ArrowDown /></Button><Button size="icon" variant="ghost" aria-label="Edit lesson" onClick={() => setLessonFor({ moduleId: m.id, lesson: l, order: l.sort_order })}><Pencil /></Button><Button size="icon" variant="ghost" aria-label="Delete lesson" onClick={() => remove('course_lessons', l.id)}><Trash2 /></Button></span></li>)}</ol>
       <Button size="sm" variant="outline" className="mt-3" onClick={() => setLessonFor({ moduleId: m.id, lesson: null, order: m.course_lessons.length })}><Plus />Add lesson</Button>
     </div>)}

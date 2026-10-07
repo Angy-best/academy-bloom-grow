@@ -32,7 +32,7 @@ export const adminOverview = createServerFn({ method: 'GET' }).handler(async () 
   const db = await requireAdmin();
   const [profiles, programs, enrollments, certs, attempts] = await Promise.all([
     db.from('profiles').select('id,first_name,last_name,email,phone,created_at').order('created_at', { ascending: false }),
-    db.from('programs').select('id,title,fee_ngn,catalog_section'),
+    db.from('programs').select('id,title,fee_ngn,catalog_section').is('deleted_at', null),
     db.from('enrollments').select('user_id,program_id,status,enrolled_at'),
     db.from('certificates').select('id', { count: 'exact', head: true }),
     db.from('quiz_attempts').select('id,score,passed,completed_at,user_id,quizzes(title,kind,programs(title))').order('completed_at', { ascending: false }),
@@ -66,7 +66,7 @@ export const adminOverview = createServerFn({ method: 'GET' }).handler(async () 
 
 export const adminPrograms = createServerFn({ method: 'GET' }).handler(async () => {
   const db = await requireAdmin();
-  const { data, error } = await db.from('programs').select('*').order('sort_order');
+  const { data, error } = await db.from('programs').select('*').is('deleted_at', null).order('sort_order');
   fail('Unable to load courses.', error);
   return data ?? [];
 });
@@ -87,14 +87,18 @@ const programInput = z.object({
 export const saveProgram = createServerFn({ method: 'POST' }).inputValidator((i: unknown) => programInput.parse(i)).handler(async ({ data }) => {
   const db = await requireAdmin();
   const { id, ...row } = data;
-  const res = id ? await db.from('programs').update(row).eq('id', id) : await db.from('programs').insert({ ...row, sort_order: 100 });
+  const { isFreeCourse } = await import('./free-course-rules');
+  const free = isFreeCourse(row.fee_ngn, row.catalog_section);
+  const values = { ...row, ...(free ? { modules: 5, lessons: 25, pass_score: 70 } : {}) };
+  const res = id ? await db.from('programs').update(values).eq('id', id).is('deleted_at', null).select('id').single() : await db.from('programs').insert({ ...values, sort_order: 100 }).select('id').single();
   fail('Unable to save course.', res.error);
+  if (free && res.data) { const { queueCurriculum } = await import('./curriculum.server'); await queueCurriculum(db, res.data.id); }
   return { ok: true };
 });
 
 export const setPublished = createServerFn({ method: 'POST' }).inputValidator((i: unknown) => z.object({ id: uuid, published: z.boolean() }).parse(i)).handler(async ({ data }) => {
   const db = await requireAdmin();
-  const { error } = await db.from('programs').update({ published: data.published }).eq('id', data.id);
+  const { error } = await db.from('programs').update({ published: data.published }).eq('id', data.id).is('deleted_at', null);
   fail('Unable to update course.', error);
   return { ok: true };
 });
@@ -156,14 +160,16 @@ export const createUploadUrl = createServerFn({ method: 'POST' }).inputValidator
   const path = `${crypto.randomUUID()}/${safe}`;
   const { data: signed, error } = await db.storage.from('course-materials').createSignedUploadUrl(path);
   fail('Unable to prepare upload.', error);
-  return { path, token: signed!.token };
+  if (!signed) throw new Error('Unable to prepare upload.');
+  return { path, token: signed.token };
 });
 
 export const fileLink = createServerFn({ method: 'POST' }).inputValidator((i: unknown) => z.object({ path: z.string().max(500) }).parse(i)).handler(async ({ data }) => {
   const db = await requireAdmin();
   const { data: signed, error } = await db.storage.from('course-materials').createSignedUrl(data.path, 600);
   fail('Unable to open file.', error);
-  return { url: signed!.signedUrl };
+  if (!signed) throw new Error('Unable to open file.');
+  return { url: signed.signedUrl };
 });
 
 export const saveQuiz = createServerFn({ method: 'POST' }).inputValidator((i: unknown) => z.object({
@@ -193,7 +199,7 @@ export const adminRevenue = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const db = await requireAdmin();
     const [programs, payments] = await Promise.all([
-      db.from('programs').select('id,title,fee_ngn').gt('fee_ngn', 0).order('sort_order'),
+      db.from('programs').select('id,title,fee_ngn').is('deleted_at', null).gt('fee_ngn', 0).order('sort_order'),
       db.from('payments').select('program_id,amount_ngn').eq('status', 'paid').gte('paid_at', data.from).lt('paid_at', data.to),
     ]);
     fail('Unable to load revenue.', programs.error || payments.error);
@@ -204,3 +210,23 @@ export const adminRevenue = createServerFn({ method: 'POST' })
       courses: (programs.data ?? []).map(p => ({ id: p.id, title: p.title, fee_ngn: p.fee_ngn, total: byProgram.get(p.id)?.total ?? 0, sales: byProgram.get(p.id)?.count ?? 0 })),
     };
   });
+
+export const deleteCourse = createServerFn({ method: 'POST' }).inputValidator((i: unknown) => z.object({ id: uuid }).parse(i)).handler(async ({ data }) => {
+ const db = await requireAdmin();
+ const { error } = await db.rpc('delete_unpublished_academy_course', { course_id: data.id });
+ if (error) throw new Error('Only an unpublished course can be deleted.');
+ return { ok: true };
+});
+export const curriculumStatus = createServerFn({ method: 'GET' }).handler(async () => {
+ const db = await requireAdmin(); const { data, error } = await db.from('curriculum_jobs').select('program_id,status,step,error_message');
+ fail('Unable to load course preparation.', error); return data ?? [];
+});
+export const prepareCurriculum = createServerFn({ method: 'POST' }).inputValidator((i: unknown) => z.object({ id: uuid, resume: z.boolean() }).parse(i)).handler(async ({ data }) => {
+ const db = await requireAdmin(); const { queueCurriculum, processCurriculum } = await import('./curriculum.server');
+ await queueCurriculum(db, data.id);
+ if (data.resume) await db.from('curriculum_jobs').update({ status: 'queued', error_message: null }).eq('program_id', data.id).in('status', ['failed','paused']);
+ const apiKey = process.env['LOVABLE_API_KEY'] ?? '';
+ const cronSecret = process.env['LOVABLE_CRON_SECRET'];
+ if (cronSecret) await db.rpc('schedule_academy_curriculum', { callback_secret: cronSecret });
+ return processCurriculum(db, data.id, apiKey);
+});

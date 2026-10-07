@@ -64,14 +64,15 @@ function CourseStepper({ data, free, busy, assessment, onDone, onBegin, onNotice
   const finalReady = !free || firstOpen === steps.length;
   const showFinal = finalReady && (idx >= steps.length || steps.length === 0);
   const step = steps[idx];
-  const next = () => setIdx(i => Math.min(i + 1, steps.length));
+  const moveTo = (position: number) => { if (assessment?.kind === 'module') onModuleComplete(); setIdx(position); };
+  const next = () => moveTo(Math.min(idx + 1, steps.length));
   const contents = <ol className="space-y-5 border-l">{data.modules.map((m, i) => <li key={m.id} className="pl-4">
     <p className="text-sm font-semibold">Module {i + 1}: {m.title}</p>
     <ul className="mt-2 space-y-1">{steps.map((s, k) => ({ s, k })).filter(({ s }) => s.module === i).map(({ s, k }) => {
       const open = k <= firstOpen;
-      return <li key={s.key}><Button variant="ghost" disabled={!open} onClick={() => { setIdx(k); setContentsOpen(false); }} className={`h-auto w-full justify-start gap-2 px-0 py-1 text-left text-sm disabled:cursor-not-allowed disabled:opacity-50 ${k === idx && !showFinal ? 'font-semibold text-primary' : s.done ? 'text-success' : ''}`}>{s.done ? <CircleCheck size={15} className="shrink-0 text-success" /> : <span className="inline-block size-[15px] shrink-0 rounded-full border" />}<span className="shrink-0">{s.label}</span><span className="truncate">{s.kind === 'quiz' ? 'Module quiz' : s.lesson?.title}</span></Button></li>;
+      return <li key={s.key}><Button variant="ghost" disabled={!open} onClick={() => { moveTo(k); setContentsOpen(false); }} className={`h-auto w-full justify-start gap-2 px-0 py-1 text-left text-sm disabled:cursor-not-allowed disabled:opacity-50 ${k === idx && !showFinal ? 'font-semibold text-primary' : s.done ? 'text-success' : ''}`}>{s.done ? <CircleCheck size={15} className="shrink-0 text-success" /> : <span className="inline-block size-[15px] shrink-0 rounded-full border" />}<span className="shrink-0">{s.label}</span><span className="truncate">{s.kind === 'quiz' ? 'Module quiz' : s.lesson?.title}</span></Button></li>;
     })}</ul></li>)}
-    <li className="pl-4"><Button variant="ghost" disabled={!finalReady} onClick={() => { setIdx(steps.length); setContentsOpen(false); }} className={`h-auto justify-start gap-2 px-0 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${showFinal ? 'text-primary' : ''}`}>{finalReady ? <CircleCheck size={15} className="text-success" /> : <Lock size={15} />}Final Examination</Button></li>
+    <li className="pl-4"><Button variant="ghost" disabled={!finalReady} onClick={() => { moveTo(steps.length); setContentsOpen(false); }} className={`h-auto justify-start gap-2 px-0 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${showFinal ? 'text-primary' : ''}`}>{finalReady ? <CircleCheck size={15} className="text-success" /> : <Lock size={15} />}Final Examination</Button></li>
   </ol>;
   return <div className="mt-8">
     {steps.length > 0 && <Sheet open={contentsOpen} onOpenChange={setContentsOpen}><SheetTrigger asChild><Button variant="outline" size="icon" className="sticky top-4 z-30" aria-label="Open table of contents" title="Table of contents"><Menu /></Button></SheetTrigger><SheetContent side="left" className="w-[88vw] max-w-sm overflow-y-auto"><SheetTitle>Table of contents</SheetTitle><SheetDescription>Course modules and your current progress.</SheetDescription><nav className="mt-7" aria-label="Table of contents">{contents}</nav></SheetContent></Sheet>}
@@ -90,7 +91,7 @@ function CourseStepper({ data, free, busy, assessment, onDone, onBegin, onNotice
         {step.kind === 'quiz' && <><h2 className="mt-5 text-xl font-bold">Module {step.module + 1} Quiz</h2>{assessment?.kind === 'module' ? <AssessmentPanel key={assessment.session_id} assessment={assessment} onDone={onAssessmentDone} onModuleComplete={onModuleComplete}/> : !step.done && <Button variant="outline" className="mt-4" disabled={busy || !!assessment} onClick={() => step.quizId && onBegin(step.quizId)}>Take module quiz</Button>}</>}
         {step.kind === 'lesson' && step.last && step.refs && step.refs.length > 0 && <div className="mt-6 border-t pt-5"><h3 className="text-sm font-semibold">References &amp; Further Reading</h3><ul className="mt-2 space-y-2 text-sm">{step.refs.filter(r => r.url.startsWith('https://')).map(r => <li key={r.url}><a className="text-primary underline" href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a></li>)}</ul></div>}
         <div className="mt-8 flex flex-wrap items-center gap-3 border-t pt-5">
-          {idx > 0 && <Button variant="ghost" onClick={() => setIdx(idx - 1)}><ArrowLeft />Previous</Button>}
+          {idx > 0 && <Button variant="ghost" onClick={() => moveTo(idx - 1)}><ArrowLeft />Previous</Button>}
           {step.kind === 'lesson' && step.lesson && (step.done
             ? <><span className="flex items-center gap-2 text-sm font-semibold text-success"><CircleCheck size={18} />Done</span><Button onClick={next}>Next</Button></>
             : free && <Button disabled={busy} onClick={async () => { if (step.lesson) { await onDone(step.lesson.id); next(); } }}><CircleCheck />{step.last ? 'Mark as done · Finish module' : 'Mark as done · Next'}</Button>)}

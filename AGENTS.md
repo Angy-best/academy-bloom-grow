@@ -8,3 +8,9 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Academy architecture
+- Keep public catalog and account pages outside the managed authenticated layout; private Academy views live under it so browsing never requires an account.
+- Persist profiles, programs, enrollments and earned certificates in Cloud with owner-scoped access; verification uses an exact-ID database function instead of exposing certificate lists.
+- Only optional phone data may be updated on profiles; account identity fields are immutable through Data API grants.
+- Keep shared Academy controls in focused components and validate account and certificate inputs with shared schemas.

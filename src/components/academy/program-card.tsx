@@ -1,0 +1,9 @@
+import { Link } from '@tanstack/react-router';
+import { Award,Clock,ArrowUpRight,BarChart3,Briefcase,ChartNoAxesCombined,Users,Target,Lightbulb } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import type { Tables } from '@/integrations/supabase/types';
+export type Program=Tables<'programs'>;
+const icons:Record<string,typeof Award>={Finance:ChartNoAxesCombined,Management:Users,Technology:BarChart3,Marketing:Target,Business:Lightbulb};
+export function ProgramCard({program:p,onEnroll,enrolled=false}:{program:Program;onEnroll?:(p:Program)=>void;enrolled?:boolean}){const Icon=icons[p.category]??Briefcase;
+return <article className="program-card group"><div className={`program-art art-${p.category.toLowerCase()}`}><div className="program-art-grid"/><Icon className="program-art-icon" strokeWidth={1.3}/><span className="art-label">SIGNAL CONNECT AFRICA<br/>ACADEMY</span><span className="category-tag">{p.category}</span></div><div className="p-6"><p className="mb-3 flex items-center gap-1.5 text-[11px] font-semibold uppercase text-primary"><Award size={14}/>{p.certification_type}</p><h3 className="text-xl font-bold leading-snug">{p.title}</h3><p className="mt-3 min-h-[60px] text-sm leading-relaxed text-muted-foreground">{p.description}</p><div className="mt-5 flex items-center gap-4 border-t pt-4 text-xs text-muted-foreground"><span className="flex items-center gap-1.5"><Clock size={14}/>{p.duration}</span><span className="flex items-center gap-1.5"><BarChart3 size={14}/>{p.level}</span></div>{onEnroll?<Button variant="outline" className="mt-5 w-full justify-between" onClick={()=>onEnroll(p)} disabled={enrolled}>{enrolled?'Enrolled':'Explore Certification'}<ArrowUpRight/></Button>:<Button asChild variant="outline" className="mt-5 w-full justify-between"><Link to="/auth" search={{mode:'login',program:p.id}}>Explore Certification<ArrowUpRight/></Link></Button>}</div></article>;
+}

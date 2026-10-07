@@ -1,0 +1,37 @@
+import { createServerFn } from '@tanstack/react-start';
+import { createClient } from '@supabase/supabase-js';
+import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import type { Database } from '@/integrations/supabase/types';
+import { z } from 'zod';
+import { certificateId, phoneSchema } from './academy-schemas';
+
+export const listPrograms = createServerFn({method:'GET'}).handler(async () => {
+  const key = process.env['SUPABASE_PUBLISHABLE_KEY']!;
+  const client = createClient<Database>(process.env['SUPABASE_URL']!, key, {auth:{persistSession:false},global:{fetch:(input,init)=>{const h=new Headers(init?.headers);if(key.startsWith('sb_')&&h.get('Authorization')===`Bearer ${key}`)h.delete('Authorization');h.set('apikey',key);return fetch(input,{...init,headers:h});}}});
+  const {data,error}=await client.from('programs').select('*').eq('published',true).order('sort_order');
+  if(error)throw new Error('Unable to load certifications. Please try again.');
+  return data;
+});
+export const verifyCertificate = createServerFn({method:'POST'}).inputValidator((input:unknown)=>z.object({value:z.string().max(2048)}).parse(input)).handler(async ({data})=>{
+  const id=certificateId(data.value);
+  const key=process.env['SUPABASE_PUBLISHABLE_KEY']!;
+  const client=createClient<Database>(process.env['SUPABASE_URL']!,key,{auth:{persistSession:false},global:{fetch:(input,init)=>{const h=new Headers(init?.headers);if(key.startsWith('sb_')&&h.get('Authorization')===`Bearer ${key}`)h.delete('Authorization');h.set('apikey',key);return fetch(input,{...init,headers:h});}}});
+  const {data:rows,error}=await client.rpc('verify_academy_certificate',{lookup_id:id});
+  if(error)throw new Error('Verification is temporarily unavailable. Please try again.');
+  return rows?.[0]??null;
+});
+export const getAcademyAccount=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
+  const [profile,enrollments,certificates]=await Promise.all([context.supabase.from('profiles').select('*').eq('id',context.userId).single(),context.supabase.from('enrollments').select('*, programs(*)').eq('user_id',context.userId).order('enrolled_at',{ascending:false}),context.supabase.from('certificates').select('*').eq('user_id',context.userId)]);
+  if(profile.error||enrollments.error||certificates.error)throw new Error('Unable to load your Academy account.');
+  return {profile:profile.data,enrollments:enrollments.data,certificates:certificates.data};
+});
+export const enrollProgram=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>z.object({program_id:z.string().uuid()}).parse(input)).handler(async({data,context})=>{
+  const {error}=await context.supabase.from('enrollments').insert({user_id:context.userId,program_id:data.program_id});
+  if(error&&error.code!=='23505')throw new Error('Unable to enroll in this certification.');
+  return {success:true};
+});
+export const updatePhone=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>z.object({phone:phoneSchema}).parse(input)).handler(async({data,context})=>{
+  const {error}=await context.supabase.from('profiles').update({phone:data.phone||null}).eq('id',context.userId);
+  if(error)throw new Error('Unable to save your phone number.');
+  return {success:true};
+});

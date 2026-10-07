@@ -1,6 +1,7 @@
 import { describe,it,expect } from 'vitest';
 import { signupSchema, certificateId, passwordSchema } from '@/lib/academy-schemas';
 import { defaultDashboardView } from '@/lib/dashboard-view';
+import { isRecordedAssessment } from '@/lib/free-course-rules';
 const valid={first_name:'Jane',last_name:'Smith',email:'jane@example.com',phone:'',password:'Password123',confirm_password:'Password123'};
 describe('Academy rules',()=>{
  it('allows signup without a phone number',()=>expect(signupSchema.safeParse(valid).success).toBe(true));
@@ -10,6 +11,10 @@ describe('Academy rules',()=>{
  it('requires the former password for a password change',()=>expect(passwordSchema.safeParse({current_password:'',password:'Password123'}).success).toBe(false));
  it('accepts the stated certificate ID',()=>expect(certificateId('SCA-PFA-2026-00124')).toBe('SCA-PFA-2026-00124'));
  it('extracts certificate IDs from verification links',()=>expect(certificateId('https://academy.example/verify?certificate=SCA-PFA-2026-00124')).toBe('SCA-PFA-2026-00124'));
+});
+describe('Academy assessment records',()=>{
+ it('does not record a module quiz result',()=>expect(isRecordedAssessment('module')).toBe(false));
+ it('records a final examination result',()=>expect(isRecordedAssessment('final')).toBe(true));
 });
 describe('Academy dashboard default section',()=>{
  it('shows Available Certifications when nothing has been enrolled in',()=>expect(defaultDashboardView(0)).toBe('available'));

@@ -14,7 +14,7 @@ export const getCourseLessons = createServerFn({ method: 'GET' })
     if (error) throw new Error('Unable to load this course.');
     if (!program) return null;
     const { data: paid } = await context.supabase.from('payments').select('id').eq('program_id', program.id).eq('user_id', context.userId).eq('status', 'paid').limit(1);
-    if (isCourseLocked(program.fee_ngn, (paid?.length ?? 0) > 0)) return { program, locked: true as const, modules: [], quizzes: [], completedLessons: [] as string[], attempts: [] as {quiz_id:string;score:number;passed:boolean}[] };
+    if (isCourseLocked(program.fee_ngn, (paid?.length ?? 0) > 0)) return { program, locked: true as const, modules: [], quizzes: [], completedLessons: [] as string[], completedModuleQuizzes: [] as string[], attempts: [] as {quiz_id:string;score:number;passed:boolean}[] };
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const { data: mods, error: modErr } = await supabaseAdmin.from('course_modules').select('id,title,introduction,source_references,sort_order,course_lessons(id,title,content_type,body,file_path,file_name,sort_order)').eq('program_id', program.id).order('sort_order');
     if (modErr) throw new Error('Unable to load lessons.');
@@ -27,13 +27,14 @@ export const getCourseLessons = createServerFn({ method: 'GET' })
       })),
     })));
     const free = isFreeCourse(program.fee_ngn, program.catalog_section);
-    const [quizzes, progress, attempts] = await Promise.all([
+    const [quizzes, progress, moduleQuizProgress, attempts] = await Promise.all([
       supabaseAdmin.from('quizzes').select('id,title,kind,module_id,pass_mark,time_limit_minutes').eq('program_id', program.id).in('kind', free ? ['module','final'] : ['final']),
       context.supabase.from('lesson_progress').select('lesson_id').eq('user_id', context.userId),
-      context.supabase.from('quiz_attempts').select('quiz_id,score,passed').eq('user_id', context.userId).order('completed_at', {ascending:false}),
+      context.supabase.from('module_quiz_progress').select('quiz_id').eq('user_id', context.userId),
+      context.supabase.from('quiz_attempts').select('quiz_id,score,passed,quizzes!inner(kind)').eq('user_id', context.userId).eq('quizzes.kind', 'final').order('completed_at', {ascending:false}),
     ]);
-    if (quizzes.error || progress.error || attempts.error) throw new Error('Unable to load your course progress.');
-    return { program, locked: false as const, modules, quizzes: quizzes.data ?? [], completedLessons: (progress.data ?? []).map(l=>l.lesson_id), attempts: attempts.data ?? [] };
+    if (quizzes.error || progress.error || moduleQuizProgress.error || attempts.error) throw new Error('Unable to load your course progress.');
+    return { program, locked: false as const, modules, quizzes: quizzes.data ?? [], completedLessons: (progress.data ?? []).map(l=>l.lesson_id), completedModuleQuizzes: (moduleQuizProgress.data ?? []).map(q=>q.quiz_id), attempts: (attempts.data ?? []).map(({quiz_id,score,passed})=>({quiz_id,score,passed})) };
   });
 
 export const completeLesson = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((i:unknown)=>z.object({lessonId:z.string().uuid()}).parse(i)).handler(async({data,context})=>{

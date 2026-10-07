@@ -1,0 +1,5 @@
+ALTER TABLE public.programs ADD COLUMN catalog_section text NOT NULL DEFAULT 'program' CHECK (catalog_section IN ('featured','certification','program')), ADD COLUMN fee_ngn integer NOT NULL DEFAULT 0 CHECK (fee_ngn >= 0), ADD COLUMN rating numeric(3,2) NOT NULL DEFAULT 0 CHECK (rating BETWEEN 0 AND 5), ADD COLUMN participant_count integer NOT NULL DEFAULT 0 CHECK (participant_count >= 0), ADD COLUMN participant_label text NOT NULL DEFAULT '0', ADD COLUMN star_fill numeric(3,2) NOT NULL DEFAULT 0 CHECK (star_fill BETWEEN 0 AND 5), ADD COLUMN modules integer, ADD COLUMN lessons integer, ADD COLUMN designed_for text, ADD COLUMN pass_score integer, ADD COLUMN distinction_score integer, ADD COLUMN eligible_countries text[] NOT NULL DEFAULT '{}', ADD COLUMN distinction_rewards text[] NOT NULL DEFAULT '{}';
+COMMENT ON COLUMN public.programs.fee_ngn IS 'Published certification fee in Nigerian naira; zero denotes free.';
+COMMENT ON COLUMN public.programs.participant_count IS 'Publisher-supplied participant count, not a live enrollment aggregate.';
+GRANT SELECT ON public.programs TO anon, authenticated;
+GRANT ALL ON public.programs TO service_role;

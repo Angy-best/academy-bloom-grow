@@ -133,36 +133,75 @@ export type Database = {
       }
       programs: {
         Row: {
+          catalog_section: string
           category: string
           certification_type: string
           description: string
+          designed_for: string | null
+          distinction_rewards: string[]
+          distinction_score: number | null
           duration: string
+          eligible_countries: string[]
+          fee_ngn: number
           id: string
+          lessons: number | null
           level: string
+          modules: number | null
+          participant_count: number
+          participant_label: string
+          pass_score: number | null
           published: boolean
+          rating: number
           sort_order: number
+          star_fill: number
           title: string
         }
         Insert: {
+          catalog_section?: string
           category: string
           certification_type: string
           description: string
+          designed_for?: string | null
+          distinction_rewards?: string[]
+          distinction_score?: number | null
           duration: string
+          eligible_countries?: string[]
+          fee_ngn?: number
           id?: string
+          lessons?: number | null
           level?: string
+          modules?: number | null
+          participant_count?: number
+          participant_label?: string
+          pass_score?: number | null
           published?: boolean
+          rating?: number
           sort_order?: number
+          star_fill?: number
           title: string
         }
         Update: {
+          catalog_section?: string
           category?: string
           certification_type?: string
           description?: string
+          designed_for?: string | null
+          distinction_rewards?: string[]
+          distinction_score?: number | null
           duration?: string
+          eligible_countries?: string[]
+          fee_ngn?: number
           id?: string
+          lessons?: number | null
           level?: string
+          modules?: number | null
+          participant_count?: number
+          participant_label?: string
+          pass_score?: number | null
           published?: boolean
+          rating?: number
           sort_order?: number
+          star_fill?: number
           title?: string
         }
         Relationships: []

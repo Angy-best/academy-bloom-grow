@@ -1,0 +1,22 @@
+import { z } from 'zod';
+
+export const phoneSchema = z.string().trim().max(30).regex(/^[+\d\s().-]*$/, 'Enter a valid phone number');
+export const signupSchema = z.object({
+  first_name: z.string().trim().min(1, 'First name is required').max(100),
+  last_name: z.string().trim().min(1, 'Last name is required').max(100),
+  email: z.string().trim().email('Enter a valid email address').max(255),
+  phone: phoneSchema,
+  password: z.string().min(8, 'Use at least 8 characters').max(128),
+  confirm_password: z.string(),
+}).refine(v => v.password === v.confirm_password, { message: 'Passwords do not match', path: ['confirm_password'] });
+export const loginSchema = z.object({email:z.string().trim().email().max(255),password:z.string().min(1).max(128)});
+export const passwordSchema = z.object({current_password:z.string().min(1, 'Enter your current password'),password:z.string().min(8, 'Use at least 8 characters').max(128)});
+export function certificateId(input: string) {
+  const value = z.string().trim().min(1, 'Enter a certificate ID or verification link').max(2048).parse(input);
+  let id = value;
+  if (/^https?:\/\//i.test(value)) {
+    const url = new URL(value);
+    id = url.searchParams.get('certificate') ?? url.searchParams.get('id') ?? url.pathname.split('/').filter(Boolean).at(-1) ?? '';
+  }
+  return z.string().min(8, 'Enter a complete certificate ID').max(100).regex(/^[A-Z0-9-]+$/i, 'Enter a valid certificate ID').parse(id).toUpperCase();
+}

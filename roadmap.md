@@ -1,17 +1,18 @@
 # Academy roadmap
-- [ ] Remove recurring checks and limit curriculum generation to explicit requests with saved progress.
-- [ ] Add unpublished-course deletion with confirmation and server-side safeguards.
-- [ ] Add title-specific automatic free-course curricula, module quizzes and final exams.
-- [ ] Reveal branded certificates at 70% with unique IDs, scores, verification and downloads.
-- [ ] Verify admin deletion and learner pass/fail flows.
+- [x] Remove recurring checks and limit curriculum generation to explicit requests with saved progress; idle admin check made zero recurring requests.
+- [x] Add unpublished-course deletion with confirmation and server-side safeguards; published deletion rejected.
+- [x] Add title-specific free-course preparation, module quizzes and final exams; leadership course has 5 modules, 25 lessons, five quizzes and 50 final questions.
+- [x] Reveal branded certificates at 70% with unique IDs, scores, verification and downloads.
+- [x] Verify admin deletion and learner pass/fail flows; 68% failed, 70% issued and downloaded a verified certificate.
+- [ ] Prepare remaining four free curricula — intentionally waiting for explicit admin preparation requests to avoid unattended AI spending.
 - [x] Replace placeholder catalog with the nine supplied offerings and persist fees, ratings, sections and featured requirements.
 - [x] Add stable All/Free/Paid dashboard filtering and three catalog sections.
 - [x] Test catalog values, filters and qualification boundaries; shared public catalog and selected-program flow verified with 29 passing tests.
 - [x] Create public certification catalog with provisional design and sample programs.
 - [x] Apply uploaded reference styling across public, account and private Academy screens; public/account desktop and mobile display verified.
-- [ ] Visually check signed-in styling — waiting on an Academy account; no auth users currently exist.
+- [x] Visually check signed-in learner styling with a temporary Academy account; account removed after testing.
 - [x] Connect Cloud, accounts, profiles and selected-program enrollment.
 - [x] Create signed-in sidebar views and profile settings.
 - [x] Create public certificate verification and earned-certificate actions.
 - [x] Test key rules, public verification, and signed-in enrollment/profile flow.
-- [ ] Supply actual learning materials and issued certificates — waiting on Academy content.
+- [x] Supply original leadership learning materials and automatic certificate issuance; paid and featured learning specifications remain outside this request.

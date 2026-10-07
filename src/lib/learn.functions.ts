@@ -14,7 +14,7 @@ export const getCourseLessons = createServerFn({ method: 'GET' })
     if (error) throw new Error('Unable to load this course.');
     if (!program) return null;
     const { data: paid } = await context.supabase.from('payments').select('id').eq('program_id', program.id).eq('user_id', context.userId).eq('status', 'paid').limit(1);
-    if (isCourseLocked(program.fee_ngn, (paid?.length ?? 0) > 0)) return { program, locked: true as const, modules: [], quizzes: [], completedLessons: [] as string[], attempts: [] as {quiz_id:string;score:number;passed:boolean}[] };
+    if (isCourseLocked(program.fee_ngn, (paid?.length ?? 0) > 0)) return { program, locked: true as const, modules: [], quizzes: [], completedLessons: [] as string[], completedModuleQuizzes: [] as string[], attempts: [] as {quiz_id:string;score:number;passed:boolean}[] };
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const { data: mods, error: modErr } = await supabaseAdmin.from('course_modules').select('id,title,introduction,source_references,sort_order,course_lessons(id,title,content_type,body,file_path,file_name,sort_order)').eq('program_id', program.id).order('sort_order');
     if (modErr) throw new Error('Unable to load lessons.');

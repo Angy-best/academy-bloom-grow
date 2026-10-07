@@ -64,6 +64,13 @@
       "when": 1791395339332,
       "tag": "0008_paid_featured_exams",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1791396742066,
+      "tag": "0009_delete_learner_program_progress",
+      "breakpoints": true
     }
   ]
 }

@@ -10,3 +10,10 @@ describe('Academy rules',()=>{
  it('accepts the stated certificate ID',()=>expect(certificateId('SCA-PFA-2026-00124')).toBe('SCA-PFA-2026-00124'));
  it('extracts certificate IDs from verification links',()=>expect(certificateId('https://academy.example/verify?certificate=SCA-PFA-2026-00124')).toBe('SCA-PFA-2026-00124'));
 });
+describe('Academy dashboard default section',()=>{
+ it('shows Available Certifications when nothing has been enrolled in',()=>expect(defaultDashboardView(0)).toBe('available'));
+ it('shows My Learning once a course has been enrolled in',()=>expect(defaultDashboardView(1)).toBe('my'));
+ it('keeps My Learning for a learner with many enrollments',()=>expect(defaultDashboardView(3)).toBe('my'));
+ it('honours an explicitly opened section with no enrollments',()=>expect(defaultDashboardView(0,'profile')).toBe('profile'));
+ it('honours an explicitly opened section with enrollments',()=>expect(defaultDashboardView(2,'available')).toBe('available'));
+});

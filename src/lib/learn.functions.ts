@@ -28,7 +28,7 @@ export const getCourseLessons = createServerFn({ method: 'GET' })
     })));
     const free = isFreeCourse(program.fee_ngn, program.catalog_section);
     const [quizzes, progress, attempts] = await Promise.all([
-      free ? supabaseAdmin.from('quizzes').select('id,title,kind,module_id,pass_mark,time_limit_minutes').eq('program_id', program.id) : Promise.resolve({data:[],error:null}),
+      supabaseAdmin.from('quizzes').select('id,title,kind,module_id,pass_mark,time_limit_minutes').eq('program_id', program.id).in('kind', free ? ['module','final'] : ['final']),
       context.supabase.from('lesson_progress').select('lesson_id').eq('user_id', context.userId),
       context.supabase.from('quiz_attempts').select('quiz_id,score,passed').eq('user_id', context.userId).order('completed_at', {ascending:false}),
     ]);
@@ -42,6 +42,6 @@ export const completeLesson = createServerFn({method:'POST'}).middleware([requir
 export const startAssessment = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((i:unknown)=>z.object({quizId:z.string().uuid()}).parse(i)).handler(async({data,context})=>{
  const {data:result,error}=await context.supabase.rpc('start_academy_assessment',{target_quiz:data.quizId}); if(error)throw new Error(error.message); return result as unknown as Assessment;
 });
-export const submitAssessment = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((i:unknown)=>z.object({sessionId:z.string().uuid(),answers:z.array(z.number().int().min(-1).max(3)).min(5).max(50)}).parse(i)).handler(async({data,context})=>{
+export const submitAssessment = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((i:unknown)=>z.object({sessionId:z.string().uuid(),answers:z.array(z.number().int().min(-1).max(3)).min(1).max(50)}).parse(i)).handler(async({data,context})=>{
  const {data:result,error}=await context.supabase.rpc('submit_academy_assessment',{target_session:data.sessionId,answers:data.answers}); if(error)throw new Error(error.message); return result as unknown as {score:number;passed:boolean;certificate:CertificateData|null};
 });

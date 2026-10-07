@@ -22,3 +22,4 @@
 - Score free assessments and issue certificates in owner-authenticated atomic database functions with private answer snapshots; clients cannot provide scores, names or certificate identifiers.
 - Prepare free curricula one saved stage per explicit admin request, with leased single-flight processing and atomic saves; no recurring schedules or status polling may spend credits unattended.
 - Render certificate previews and PNG downloads from the same vector artwork and semantic tokens; personalized fields remain identical in the preview and download.
+- Paid and featured programs are exam-only: proctored final exams scored server-side on answered questions only, with no certificate issuance until those rules are agreed; account deletion re-verifies the password server-side before privileged removal.

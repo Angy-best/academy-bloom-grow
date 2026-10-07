@@ -15,3 +15,5 @@
 - Only optional phone data may be updated on profiles; account identity fields are immutable through Data API grants.
 - Keep shared Academy controls in focused components and validate account and certificate inputs with shared schemas.
 - Define Academy visual roles in global semantic CSS tokens and load fonts in the root head so all public and private views share one reference-based design system.
+
+- Store catalog fees, ratings, grouping and eligibility on program rows; render the same focused catalog component publicly and under Available Certifications to avoid divergent offering details.

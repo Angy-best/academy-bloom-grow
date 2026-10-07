@@ -30,6 +30,11 @@ export const enrollProgram=createServerFn({method:'POST'}).middleware([requireSu
   if(error&&error.code!=='23505')throw new Error('Unable to enroll in this certification.');
   return {success:true};
 });
+export const deleteLearningProgram=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>z.object({program_id:z.string().uuid()}).parse(input)).handler(async({data,context})=>{
+  const {error}=await context.supabase.rpc('delete_learner_program_progress',{target_program:data.program_id});
+  if(error)throw new Error('Unable to remove this programme. Please try again.');
+  return {success:true};
+});
 export const updatePhone=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>z.object({phone:phoneSchema}).parse(input)).handler(async({data,context})=>{
   const {error}=await context.supabase.from('profiles').update({phone:data.phone||null}).eq('id',context.userId);
   if(error)throw new Error('Unable to save your phone number.');

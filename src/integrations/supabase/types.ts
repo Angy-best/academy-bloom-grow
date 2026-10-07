@@ -646,6 +646,10 @@ export type Database = {
         Args: { target_lesson: string }
         Returns: undefined
       }
+      delete_learner_program_progress: {
+        Args: { target_program: string }
+        Returns: undefined
+      }
       delete_unpublished_academy_course: {
         Args: { course_id: string }
         Returns: undefined

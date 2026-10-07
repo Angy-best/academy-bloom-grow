@@ -121,9 +121,12 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null | undefined>(undefined);
   useEffect(() => {
-    supabase.auth.getUser().then(({data}) => setUser(data.user));
+    supabase.auth.getSession().then(({data}) => {
+      setUser(data.session?.user ?? null);
+      if (data.session) supabase.auth.getUser().then(({data:userData}) => setUser(userData.user));
+    });
     const {data:{subscription}} = supabase.auth.onAuthStateChange((event,session) => {
       if(event === 'INITIAL_SESSION') { setUser(session?.user ?? null); return; }
       if(event !== 'SIGNED_IN' && event !== 'SIGNED_OUT' && event !== 'USER_UPDATED') return;

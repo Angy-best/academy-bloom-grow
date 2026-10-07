@@ -1,13 +1,14 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { queryOptions, useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ArrowLeft, FileText, PlayCircle, Lock, Download, CircleCheck, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, FileText, PlayCircle, Lock, Download, CircleCheck, TriangleAlert, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getCourseLessons, completeLesson, startAssessment } from '@/lib/learn.functions';
 import { isFreeCourse, type Assessment } from '@/lib/free-course-rules';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { AssessmentPanel } from '@/components/academy/assessment';
 import { academyHead } from '@/lib/academy-queries';
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 
 const courseQuery = (programId: string) => queryOptions({ queryKey: ['course-lessons', programId], queryFn: () => getCourseLessons({ data: { programId } }) });
 
@@ -59,12 +60,23 @@ function CourseStepper({ data, free, busy, assessmentOpen, onDone, onBegin, onNo
   });
   const firstOpen = (() => { const k = steps.findIndex(s => !s.done); return k < 0 ? steps.length : k; })();
   const [idx, setIdx] = useState(firstOpen);
+  const [contentsOpen, setContentsOpen] = useState(false);
   const finals = data.quizzes.filter(q => q.kind === 'final');
   const finalReady = !free || firstOpen === steps.length;
   const showFinal = finalReady && (idx >= steps.length || steps.length === 0);
   const step = steps[idx];
   const next = () => setIdx(i => Math.min(i + 1, steps.length));
-  return <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+  const contents = <ol className="space-y-5 border-l">{data.modules.map((m, i) => <li key={m.id} className="pl-4">
+    <p className="text-sm font-semibold">Module {i + 1}: {m.title}</p>
+    <ul className="mt-2 space-y-1">{steps.map((s, k) => ({ s, k })).filter(({ s }) => s.module === i).map(({ s, k }) => {
+      const open = k <= firstOpen;
+      return <li key={s.key}><Button variant="ghost" disabled={!open} onClick={() => { setIdx(k); setContentsOpen(false); }} className={`h-auto w-full justify-start gap-2 px-0 py-1 text-left text-sm disabled:cursor-not-allowed disabled:opacity-50 ${k === idx && !showFinal ? 'font-semibold text-primary' : s.done ? 'text-success' : ''}`}>{s.done ? <CircleCheck size={15} className="shrink-0 text-success" /> : <span className="inline-block size-[15px] shrink-0 rounded-full border" />}<span className="shrink-0">{s.label}</span><span className="truncate">{s.kind === 'quiz' ? 'Module quiz' : s.lesson?.title}</span></Button></li>;
+    })}</ul></li>)}
+    <li className="pl-4"><Button variant="ghost" disabled={!finalReady} onClick={() => { setIdx(steps.length); setContentsOpen(false); }} className={`h-auto justify-start gap-2 px-0 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${showFinal ? 'text-primary' : ''}`}>{finalReady ? <CircleCheck size={15} className="text-success" /> : <Lock size={15} />}Final Examination</Button></li>
+  </ol>;
+  return <div className="mt-8">
+    {steps.length > 0 && <Sheet open={contentsOpen} onOpenChange={setContentsOpen}><SheetTrigger asChild><Button variant="outline" size="icon" className="sticky top-4 z-30" aria-label="Open table of contents" title="Table of contents"><Menu /></Button></SheetTrigger><SheetContent side="left" className="w-[88vw] max-w-sm overflow-y-auto"><SheetTitle>Table of contents</SheetTitle><SheetDescription>Course modules and your current progress.</SheetDescription><nav className="mt-7" aria-label="Table of contents">{contents}</nav></SheetContent></Sheet>}
+    <div className="mt-6 min-w-0">
     <div className="min-w-0">
       {step && !showFinal && <section className="border-t pt-6">
         <p className="eyebrow">Module {step.module + 1} · {step.moduleTitle}</p>
@@ -89,16 +101,6 @@ function CourseStepper({ data, free, busy, assessmentOpen, onDone, onBegin, onNo
       {showFinal && finals.map(q => <div key={q.id} className="border-y py-8"><h2 className="text-2xl font-bold">Final Examination</h2><p className="my-4 text-sm text-muted-foreground">{free ? '50 questions · Pass mark: 70%' : `Pass mark: ${q.pass_mark}%${q.time_limit_minutes ? ` · ${q.time_limit_minutes} minutes` : ''}`}</p>{data.attempts.find(a => a.quiz_id === q.id) && <p className="mb-4 text-sm">Last score: {data.attempts.find(a => a.quiz_id === q.id)?.score}%</p>}<div className="flex flex-wrap gap-3">{steps.length > 0 && <Button variant="ghost" onClick={() => setIdx(steps.length - 1)}><ArrowLeft />Previous</Button>}<Button disabled={busy || assessmentOpen} onClick={() => free ? onBegin(q.id) : onNotice(q.id)}>Start examination</Button></div></div>)}
       {showFinal && finals.length === 0 && <p className="border bg-card p-8 text-center text-muted-foreground">The final examination will appear here soon.</p>}
     </div>
-    {steps.length > 0 && <aside className="lg:sticky lg:top-6 lg:self-start" aria-label="Table of contents">
-      <h2 className="mb-4 text-xs font-semibold uppercase text-muted-foreground">Contents</h2>
-      <ol className="space-y-5 border-l">{data.modules.map((m, i) => <li key={m.id} className="pl-4">
-        <p className="text-sm font-semibold">Module {i + 1}: {m.title}</p>
-        <ul className="mt-2 space-y-1">{steps.map((s, k) => ({ s, k })).filter(({ s }) => s.module === i).map(({ s, k }) => {
-          const open = k <= firstOpen;
-          return <li key={s.key}><button type="button" disabled={!open} onClick={() => setIdx(k)} className={`flex w-full items-center gap-2 py-1 text-left text-sm disabled:cursor-not-allowed disabled:opacity-50 ${k === idx && !showFinal ? 'font-semibold text-primary' : s.done ? 'text-success' : ''}`}>{s.done ? <CircleCheck size={15} className="shrink-0 text-success" /> : <span className="inline-block size-[15px] shrink-0 rounded-full border" />}<span className="shrink-0">{s.label}</span><span className="truncate">{s.kind === 'quiz' ? 'Module quiz' : s.lesson?.title}</span></button></li>;
-        })}</ul></li>)}
-        <li className="pl-4"><button type="button" disabled={!finalReady} onClick={() => setIdx(steps.length)} className={`flex items-center gap-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${showFinal ? 'text-primary' : ''}`}>{finalReady ? <CircleCheck size={15} className="text-success" /> : <Lock size={15} />}Final Examination</button></li>
-      </ol>
-    </aside>}
+    </div>
   </div>;
 }

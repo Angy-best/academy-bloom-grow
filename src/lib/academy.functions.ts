@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import type { Database } from '@/integrations/supabase/types';
 import { z } from 'zod';
+import type { AttemptHistory } from './assessment-rules';
 import { certificateId, phoneSchema } from './academy-schemas';
 
 export const listPrograms = createServerFn({method:'GET'}).handler(async () => {
@@ -21,9 +22,9 @@ export const verifyCertificate = createServerFn({method:'POST'}).inputValidator(
   return rows?.[0]??null;
 });
 export const getAcademyAccount=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
-  const [profile,enrollments,certificates]=await Promise.all([context.supabase.from('profiles').select('*').eq('id',context.userId).single(),context.supabase.from('enrollments').select('*, programs(*)').eq('user_id',context.userId).order('enrolled_at',{ascending:false}),context.supabase.from('certificates').select('*').eq('user_id',context.userId)]);
-  if(profile.error||enrollments.error||certificates.error)throw new Error('Unable to load your Academy account.');
-  return {profile:profile.data,enrollments:enrollments.data,certificates:certificates.data};
+  const [profile,enrollments,certificates,history]=await Promise.all([context.supabase.from('profiles').select('*').eq('id',context.userId).single(),context.supabase.from('enrollments').select('*, programs(*)').eq('user_id',context.userId).order('enrolled_at',{ascending:false}),context.supabase.from('certificates').select('*').eq('user_id',context.userId),context.supabase.rpc('academy_attempt_history')]);
+  if(profile.error||enrollments.error||certificates.error||history.error)throw new Error('Unable to load your Academy account.');
+  return {profile:profile.data,enrollments:enrollments.data,certificates:certificates.data,attempts:history.data as unknown as AttemptHistory[]};
 });
 export const enrollProgram=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>z.object({program_id:z.string().uuid()}).parse(input)).handler(async({data,context})=>{
   const {error}=await context.supabase.from('enrollments').insert({user_id:context.userId,program_id:data.program_id});

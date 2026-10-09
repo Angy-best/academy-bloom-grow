@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import logo from '@/assets/signal-logo.png.asset.json';
 import { certificateStyle } from '@/lib/free-course-rules';
 export type CertificateData = { certificate_id: string; holder_name: string; certification: string; issued_at: string; status: string; image_url: string | null; exam_score?: number | null };
 export function verificationLink(c: CertificateData, origin: string) { return `${origin}/?certificate=${encodeURIComponent(c.certificate_id)}`; }
@@ -8,15 +9,16 @@ function lines(text: string, limit: number) {
  for (const word of text.split(/\s+/)) { if (current && (current + ' ' + word).length > limit) { result.push(current); current = word; } else current += (current ? ' ' : '') + word; }
  if (current) result.push(current); return result;
 }
-function CertificateArtwork({ certificate: c, origin = '' }: { certificate: CertificateData; origin?: string }) {
- if (certificateStyle(c.certificate_id) === 'professional') return <ProfessionalArtwork certificate={c}/>;
+function CertificateArtwork({ certificate: c, origin = '', logoUrl = logo.url }: { certificate: CertificateData; origin?: string; logoUrl?: string }) {
+ if (certificateStyle(c.certificate_id) === 'professional') return <ProfessionalArtwork certificate={c} logoUrl={logoUrl}/>;
  const nameLines = lines(c.holder_name, 39), titleLines = lines(c.certification, 49);
  const nameSize = Math.max(25, Math.min(52, 1100 / Math.max(...nameLines.map(l => l.length), 1)));
  const date = new Date(c.issued_at + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
  return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" role="img" aria-label={`${c.certification} certificate awarded to ${c.holder_name}`} className="certificate-artwork">
   <rect width="1200" height="840" fill="var(--certificate-ink)" /><rect x="16" y="16" width="1168" height="808" fill="var(--certificate-canvas)" />
   <rect x="16" y="16" width="1168" height="172" fill="var(--certificate-ink)" /><rect x="16" y="180" width="1168" height="8" fill="var(--certificate-gold)" />
-  <g fill="var(--certificate-light)" fontFamily="Arial, sans-serif"><text x="76" y="82" fontSize="29" fontWeight="700">SIGNAL CONNECT</text><text x="76" y="121" fontSize="29" fontWeight="700">AFRICA ACADEMY</text><text x="76" y="153" fontSize="13">LEARNING. OPPORTUNITY. IMPACT.</text></g>
+  <image href={logoUrl} x="76" y="38" width="112" height="112"/>
+  <g transform="translate(135 0)" fill="var(--certificate-light)" fontFamily="Arial, sans-serif"><text x="76" y="82" fontSize="29" fontWeight="700">SIGNAL CONNECT</text><text x="76" y="121" fontSize="29" fontWeight="700">AFRICA ACADEMY</text><text x="76" y="153" fontSize="13">LEARNING. OPPORTUNITY. IMPACT.</text></g>
   <circle cx="1050" cy="188" r="76" fill="var(--certificate-canvas)" stroke="var(--certificate-gold)" strokeWidth="5" /><circle cx="1050" cy="188" r="63" fill="none" stroke="var(--certificate-ink)" />
   <g textAnchor="middle" fill="var(--certificate-ink)" fontFamily="Arial, sans-serif"><text x="1050" y="159" fontSize="11" fontWeight="700">SIGNAL CONNECT AFRICA</text><path d="m1050 170 7 13 15 2-11 10 3 15-14-7-14 7 3-15-11-10 15-2z" fill="var(--certificate-gold)" stroke="var(--certificate-ink)" /><text x="1050" y="231" fontSize="12" fontWeight="700">CERTIFIED</text></g>
   <g fontFamily="Arial, sans-serif" fill="var(--certificate-text)"><text x="76" y="259" fontSize="16" fill="var(--certificate-ink)">PROFESSIONAL COURSE CERTIFICATE</text><text x="76" y="305" fontSize="18">This certifies that</text>
@@ -32,7 +34,7 @@ function CertificateArtwork({ certificate: c, origin = '' }: { certificate: Cert
   </g>
  </svg>;
 }
-function ProfessionalArtwork({certificate:c}:{certificate:CertificateData}) {
+function ProfessionalArtwork({certificate:c,logoUrl}:{certificate:CertificateData;logoUrl:string}) {
  const names=lines(c.holder_name,36).slice(0,3), titles=lines(c.certification,48).slice(0,3);
  const date=new Date(c.issued_at+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
  return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" role="img" aria-label={`${c.certification} certificate awarded to ${c.holder_name}`} className="certificate-artwork">
@@ -43,6 +45,7 @@ function ProfessionalArtwork({certificate:c}:{certificate:CertificateData}) {
   <circle cx="147" cy="137" r="77" fill="var(--certificate-badge)" stroke="var(--certificate-gold)" strokeWidth="3"/>
   <circle cx="147" cy="137" r="66" fill="none" stroke="var(--certificate-gold)" strokeWidth="2"/>
   <g fontFamily="Arial, sans-serif" textAnchor="middle" fill="var(--certificate-gold)" fontWeight="700"><text x="147" y="133" fontSize="24">SCA</text><text x="147" y="157" fontSize="17">CERTIFIED</text></g>
+  <image href={logoUrl} x="1030" y="65" width="88" height="88"/>
   <g fontFamily="Arial, sans-serif" textAnchor="middle" fill="var(--certificate-ink)"><text x="675" y="106" fontSize="34" fontWeight="700">SIGNAL CONNECT AFRICA</text><text x="675" y="137" fontSize="15">ACADEMY</text>
   <text x="675" y="211" fontSize="27" fontWeight="700">CERTIFICATE OF</text><text x="675" y="250" fontSize="29" fontWeight="700">PROFESSIONAL CERTIFICATION</text></g>
   <line x1="290" y1="274" x2="1070" y2="274" stroke="var(--certificate-gold)" strokeWidth="3"/>
@@ -62,7 +65,9 @@ export function CertificatePreview({ certificate }: { certificate: CertificateDa
 }
 export async function downloadCertificate(c: CertificateData) {
  if (c.image_url) { const response = await fetch(c.image_url); if (!response.ok) throw new Error('Unable to download certificate'); saveBlob(await response.blob(), c.certificate_id + '.png'); return; }
- let svg = renderToStaticMarkup(<CertificateArtwork certificate={c} origin={window.location.origin} />);
+ const response = await fetch(logo.url); if (!response.ok) throw new Error('Unable to load certificate logo.');
+ const logoUrl = await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Unable to load logo.'));void response.blob().then(blob=>reader.readAsDataURL(blob)).catch(reject);});
+ let svg = renderToStaticMarkup(<CertificateArtwork certificate={c} origin={window.location.origin} logoUrl={logoUrl} />);
  const root = getComputedStyle(document.documentElement);
  for (const token of ['ink','canvas','gold','light','text','rule','badge','professional-canvas']) svg = svg.replaceAll(`var(--certificate-${token})`, root.getPropertyValue(`--certificate-${token}`).trim());
  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));

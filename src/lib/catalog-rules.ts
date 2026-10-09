@@ -9,7 +9,7 @@ export function starPortions(fill: number) {
   return Array.from({ length: 5 }, (_, i) => Math.max(0, Math.min(1, fill - i)));
 }
 export function qualification(score: number, pass: number, distinction: number) {
-  if (score >= distinction) return 'distinction';
+  if (score > distinction) return 'distinction';
   return score >= pass ? 'certified' : 'not-qualified';
 }
 /** Online payments are not live yet; while false every published course is open to signed-in learners. */

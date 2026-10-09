@@ -113,6 +113,13 @@
       "when": 1791581209656,
       "tag": "0015_allow_pending_assessment_enrollment_status",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1791582253750,
+      "tag": "0016_allow_up_to_eight_options_paid_exams",
+      "breakpoints": true
     }
   ]
 }

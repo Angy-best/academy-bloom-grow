@@ -24,7 +24,7 @@ export function AssessmentPanel({assessment,onDone,proctored=false}:{assessment:
  useEffect(()=>{
   if(result)return;
   const key=`sca-assessment-${assessment.session_id}`;
-  try{const stored=JSON.parse(localStorage.getItem(key)??'null') as number[]|null;if(stored?.length===initial.length&&stored.every(v=>Number.isInteger(v)&&v>=-1&&v<=3)){answersRef.current=stored;setAnswers(stored);void persist();}}catch{/* Recovery cache is optional. */}
+  try{const stored=JSON.parse(localStorage.getItem(key)??'null') as number[]|null;if(stored?.length===initial.length&&stored.every(v=>Number.isInteger(v)&&v>=-1&&v<=7)){answersRef.current=stored;setAnswers(stored);void persist();}}catch{/* Recovery cache is optional. */}
   const tick=setInterval(()=>{if(!paused.current)setRemaining(v=>v===null?null:Math.max(0,v-1));},1000);
   const sync=assessment.remaining_seconds===null||assessment.remaining_seconds===undefined?null:setInterval(()=>{if(!paused.current&&!sent.current)void persist();},20000);
   const onOffline=()=>{paused.current=true;setOffline(true);setSaveStatus('Offline — answers saved on this device');};

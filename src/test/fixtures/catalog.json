@@ -17,7 +17,8 @@
     "star_fill": 4.5,
     "modules": null,
     "lessons": null,
-    "designed_for": "Employees \u00b7 Entrepreneurs \u00b7 Managers \u00b7 Students \u00b7 Professionals across industries",
+    "designed_for": "Employees \u00b7 Entrepreneurs \u00b7 Managers \u00b7 Students \u00b7 Professionals across all industries",
+    "distinction_deadline": "2027-01-15",
     "pass_score": 70,
     "distinction_score": 90,
     "eligible_countries": [
@@ -30,9 +31,9 @@
     ],
     "distinction_rewards": [
       "Full refund of the certification fee",
-      "One HP device: HP ProBook 11 X360-TOUCHSCREEN Intel Celeron 128GB SSD-4GB RAM WINDOWS10 Pro",
+      "One HP device: HP ProBook 11 x360 Touchscreen, Intel Celeron, 4GB RAM, 128GB SSD, Windows 10 Pro.",
       "1 Month Premium Membership",
-      "An additional professional certification",
+      "A professional certification",
       "SCA Badge of Honour"
     ]
   },

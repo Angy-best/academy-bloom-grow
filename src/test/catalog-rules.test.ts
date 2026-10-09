@@ -17,7 +17,8 @@ describe('Academy catalog rules',()=>{
  it('90 percent earns excellence distinction and 89 does not',()=>{const p=catalog[0];expect(p?.distinction_score).toBe(90);expect(qualification(90,p?.pass_score??0,p?.distinction_score??0)).toBe('distinction');expect(qualification(89,p?.pass_score??0,p?.distinction_score??0)).toBe('certified');});
  it('limits featured eligibility to the six specified countries',()=>expect(catalog[0]?.eligible_countries).toEqual(['Nigeria','Ghana','Kenya','South Africa','Egypt','Senegal']));
  it.each(catalog.filter(p=>p.catalog_section==='program'))('$title has five modules and 25 lessons',p=>{expect(p.modules).toBe(5);expect(p.lessons).toBe(25);});
- it('stores all five distinction rewards including the exact HP device',()=>expect(catalog[0]?.distinction_rewards).toEqual(['Full refund of the certification fee','One HP device: HP ProBook 11 X360-TOUCHSCREEN Intel Celeron 128GB SSD-4GB RAM WINDOWS10 Pro','1 Month Premium Membership','An additional professional certification','SCA Badge of Honour']));
+ it('stores all five distinction rewards including the exact HP device',()=>expect(catalog[0]?.distinction_rewards).toEqual(['Full refund of the certification fee','One HP device: HP ProBook 11 x360 Touchscreen, Intel Celeron, 4GB RAM, 128GB SSD, Windows 10 Pro.','1 Month Premium Membership','A professional certification','SCA Badge of Honour']));
+ it('sets excellence distinction deadline to January 15, 2027',()=>expect(catalog[0]?.distinction_deadline).toBe('2027-01-15'));
 });
 import { isCourseLocked } from '@/lib/catalog-rules';
 describe('course access', () => {

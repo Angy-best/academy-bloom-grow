@@ -18,5 +18,5 @@ export function certificateId(input: string) {
     const url = new URL(value);
     id = url.searchParams.get('certificate') ?? url.searchParams.get('id') ?? url.pathname.split('/').filter(Boolean).at(-1) ?? '';
   }
-  return z.string().min(8, 'Enter a complete certificate ID').max(100).regex(/^[A-Z0-9-]+$/i, 'Enter a valid certificate ID').parse(id).toUpperCase();
+  return z.string().min(8, 'Enter a complete certificate ID').max(100).regex(/^[A-Z0-9-]+$/i, 'Enter a valid certificate ID').parse(id.replace(/\s*-\s*/g, '-')).toUpperCase();
 }

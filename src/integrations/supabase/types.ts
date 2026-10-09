@@ -350,16 +350,19 @@ export type Database = {
         Row: {
           completed_at: string
           quiz_id: string
+          score: number | null
           user_id: string
         }
         Insert: {
           completed_at?: string
           quiz_id: string
+          score?: number | null
           user_id: string
         }
         Update: {
           completed_at?: string
           quiz_id?: string
+          score?: number | null
           user_id?: string
         }
         Relationships: [
@@ -456,6 +459,7 @@ export type Database = {
           deleted_at: string | null
           description: string
           designed_for: string | null
+          distinction_deadline: string | null
           distinction_rewards: string[]
           distinction_score: number | null
           duration: string
@@ -481,6 +485,7 @@ export type Database = {
           deleted_at?: string | null
           description: string
           designed_for?: string | null
+          distinction_deadline?: string | null
           distinction_rewards?: string[]
           distinction_score?: number | null
           duration: string
@@ -506,6 +511,7 @@ export type Database = {
           deleted_at?: string | null
           description?: string
           designed_for?: string | null
+          distinction_deadline?: string | null
           distinction_rewards?: string[]
           distinction_score?: number | null
           duration?: string
@@ -687,6 +693,7 @@ export type Database = {
         Args: { course_id: string }
         Returns: undefined
       }
+      new_free_certificate_id: { Args: never; Returns: string }
       run_academy_curriculum_callback: { Args: never; Returns: undefined }
       schedule_academy_curriculum: {
         Args: { callback_secret: string }

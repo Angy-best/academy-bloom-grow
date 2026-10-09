@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FREE_COURSE, freeCoursePassed, isFreeCourse, canDeleteCourse } from '@/lib/free-course-rules';
+import { FREE_COURSE, freeCoursePassed, isFreeCourse, canDeleteCourse, moduleQuizScore, learningAction, learnerGroupCounts, certificateStyle } from '@/lib/free-course-rules';
 describe('free course requirements', () => {
  it('has five modules', () => expect(FREE_COURSE.modules).toBe(5));
  it('has five lessons per module and 25 total', () => { expect(FREE_COURSE.lessonsPerModule).toBe(5); expect(FREE_COURSE.modules * FREE_COURSE.lessonsPerModule).toBe(25); });
@@ -11,4 +11,13 @@ describe('free course requirements', () => {
  it('does not apply free rules to featured courses', () => expect(isFreeCourse(0, 'featured')).toBe(false));
  it('allows unpublished-course deletion', () => expect(canDeleteCourse(false)).toBe(true));
  it('rejects published-course deletion', () => expect(canDeleteCourse(true)).toBe(false));
+ it('reads the saved percentage for the same quiz when revisiting',()=>expect(moduleQuizScore([{quiz_id:'module-1',score:80},{quiz_id:'module-2',score:40}],'module-1')).toBe(80));
+ it('retains a zero percent quiz result',()=>expect(moduleQuizScore([{quiz_id:'module-1',score:0}],'module-1')).toBe(0));
+ it('does not invent scores for older completion-only quizzes',()=>expect(moduleQuizScore([{quiz_id:'module-1',score:null}],'module-1')).toBe(null));
+ it('offers Take assessment for paid certification',()=>expect(learningAction(320000,'certification')).toBe('Take assessment'));
+ it('offers Take assessment for featured certification',()=>expect(learningAction(0,'featured')).toBe('Take assessment'));
+ it('keeps free courses as Open Course',()=>expect(learningAction(0,'program')).toBe('Open Course'));
+ it('counts each learner once per enrollment group',()=>expect(learnerGroupCounts([{kinds:['free','paid']},{kinds:['free','featured']},{kinds:[]}])).toEqual({all:3,free:2,paid:1,featured:1}));
+ it('uses free artwork for the supplied numeric identifier',()=>expect(certificateStyle('7391846205837164928501746392')).toBe('free'));
+ it('uses professional artwork for the supplied professional identifier',()=>expect(certificateStyle('SCA-PFA-2026-00124')).toBe('professional'));
 });

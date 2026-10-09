@@ -1,5 +1,9 @@
 # Academy roadmap
-- [x] Show only temporary quiz percentages on the quiz screen, without corrections, references or persistent results; record final examinations only.
+- [x] Save quiz percentages for revisiting only their quiz page, excluded from admin exam records; submitted result survived navigation and reload.
+- [x] Show paid/featured notices before questions, including assessments not ready; enrolled catalog selection navigated to My Learning.
+- [x] Add browser-only question copy deterrence and admin learner group counts; group rules tested.
+- [x] Update featured wording, device reward and distinction deadline; saved catalog values verified.
+- [x] Use new numeric free certificate IDs and a separate white professional certificate design without QR codes; numeric format and certificate appearance checked.
 - [x] Make course contents a left-side collapsible panel on mobile and desktop.
 - [x] Prevent signed-in header states from showing Log In or Sign Up.
 - [x] Add confirmed per-program removal from My Learning with all course progress deleted.

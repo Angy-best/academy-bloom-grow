@@ -10,6 +10,8 @@ describe('Academy rules',()=>{
  it('requires matching password confirmation',()=>expect(signupSchema.safeParse({...valid,confirm_password:'Different123'}).success).toBe(false));
  it('requires the former password for a password change',()=>expect(passwordSchema.safeParse({current_password:'',password:'Password123'}).success).toBe(false));
  it('accepts the stated certificate ID',()=>expect(certificateId('SCA-PFA-2026-00124')).toBe('SCA-PFA-2026-00124'));
+ it('accepts a 28 digit free certificate identifier without number conversion',()=>expect(certificateId('7391846205837164928501746392')).toBe('7391846205837164928501746392'));
+ it('normalizes spaces around professional certificate separators',()=>expect(certificateId('SCA-PFA -2026 -00124')).toBe('SCA-PFA-2026-00124'));
  it('extracts certificate IDs from verification links',()=>expect(certificateId('https://academy.example/verify?certificate=SCA-PFA-2026-00124')).toBe('SCA-PFA-2026-00124'));
 });
 describe('Academy assessment records',()=>{

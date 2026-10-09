@@ -3,4 +3,8 @@ export function isFreeCourse(fee: number, section: string) { return fee === 0 &&
 export function freeCoursePassed(score: number) { return Number.isFinite(score) && score >= FREE_COURSE.passMark && score <= 100; }
 export function canDeleteCourse(published: boolean) { return !published; }
 export function isRecordedAssessment(kind: string) { return kind === 'final'; }
+export function moduleQuizScore(results: {quiz_id: string; score: number|null}[], quizId: string) { return results.find(r => r.quiz_id === quizId)?.score ?? null; }
+export function learningAction(fee: number, section: string) { return isFreeCourse(fee, section) ? 'Open Course' : 'Take assessment'; }
+export function learnerGroupCounts(users: {kinds: string[]}[]) { return {all: users.length, free: users.filter(u=>u.kinds.includes('free')).length, paid: users.filter(u=>u.kinds.includes('paid')).length, featured: users.filter(u=>u.kinds.includes('featured')).length}; }
+export function certificateStyle(id: string) { return id.startsWith('SCA-') && !id.startsWith('SCA-FREE-') ? 'professional' : 'free'; }
 export type Assessment = { session_id: string; title: string; kind: string; deadline: string | null; questions: { id: string; prompt: string; options: string[] }[] };

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { certificateStyle } from '@/lib/free-course-rules';
 export type CertificateData = { certificate_id: string; holder_name: string; certification: string; issued_at: string; status: string; image_url: string | null; exam_score?: number | null };
 export function verificationLink(c: CertificateData, origin: string) { return `${origin}/?certificate=${encodeURIComponent(c.certificate_id)}`; }
 function lines(text: string, limit: number) {
@@ -8,6 +9,7 @@ function lines(text: string, limit: number) {
  if (current) result.push(current); return result;
 }
 function CertificateArtwork({ certificate: c, origin = '' }: { certificate: CertificateData; origin?: string }) {
+ if (certificateStyle(c.certificate_id) === 'professional') return <ProfessionalArtwork certificate={c}/>;
  const nameLines = lines(c.holder_name, 39), titleLines = lines(c.certification, 49);
  const nameSize = Math.max(25, Math.min(52, 1100 / Math.max(...nameLines.map(l => l.length), 1)));
  const date = new Date(c.issued_at + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -39,7 +41,7 @@ export async function downloadCertificate(c: CertificateData) {
  if (c.image_url) { const response = await fetch(c.image_url); if (!response.ok) throw new Error('Unable to download certificate'); saveBlob(await response.blob(), c.certificate_id + '.png'); return; }
  let svg = renderToStaticMarkup(<CertificateArtwork certificate={c} origin={window.location.origin} />);
  const root = getComputedStyle(document.documentElement);
- for (const token of ['ink','canvas','gold','light','text','rule']) svg = svg.replaceAll(`var(--certificate-${token})`, root.getPropertyValue(`--certificate-${token}`).trim());
+ for (const token of ['ink','canvas','gold','light','text','rule','badge','professional-canvas']) svg = svg.replaceAll(`var(--certificate-${token})`, root.getPropertyValue(`--certificate-${token}`).trim());
  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
  try {
   const image = new Image(); image.src = url; await image.decode();

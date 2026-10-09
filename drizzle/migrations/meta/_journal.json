@@ -92,6 +92,27 @@
       "when": 1791571636854,
       "tag": "0012_edge_safe_numeric_certificate_generator",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1791580853938,
+      "tag": "0013_assessment_autosave_release_and_retakes",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1791581019479,
+      "tag": "0014_preserve_final_attempts_on_learning_removal",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1791581209656,
+      "tag": "0015_allow_pending_assessment_enrollment_status",
+      "breakpoints": true
     }
   ]
 }

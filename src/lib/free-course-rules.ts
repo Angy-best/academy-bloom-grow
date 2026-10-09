@@ -7,4 +7,4 @@ export function moduleQuizScore(results: {quiz_id: string; score: number|null}[]
 export function learningAction(fee: number, section: string) { return isFreeCourse(fee, section) ? 'Open Course' : 'Take assessment'; }
 export function learnerGroupCounts(users: {kinds: string[]}[]) { return {all: users.length, free: users.filter(u=>u.kinds.includes('free')).length, paid: users.filter(u=>u.kinds.includes('paid')).length, featured: users.filter(u=>u.kinds.includes('featured')).length}; }
 export function certificateStyle(id: string) { return id.startsWith('SCA-') && !id.startsWith('SCA-FREE-') ? 'professional' : 'free'; }
-export type Assessment = { session_id: string; title: string; kind: string; deadline: string | null; questions: { id: string; prompt: string; options: string[] }[] };
+export type Assessment = { session_id: string; title: string; kind: string; deadline: string | null; category?: 'free'|'paid'|'featured'; answers?:number[]; remaining_seconds?:number|null; questions: { id: string; prompt: string; options: string[] }[] };

@@ -13,6 +13,7 @@ import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { AcademyHeader, AcademyUserContext } from '@/components/academy/header';
 
+import logo from '@/assets/signal-logo.png.asset.json';
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -143,7 +144,7 @@ function RootComponent() {
       <AcademyHeader />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
-      <footer className="academy-footer"><div className="site-width flex flex-wrap items-center justify-between gap-4"><span>© {new Date().getFullYear()} Signal Connect Africa Academy</span><Link to="/admin" className="footer-quiet">Learning. Opportunity. Impact.</Link></div></footer>
+      <footer className="academy-footer"><div className="site-width flex flex-wrap items-center justify-between gap-4"><span className="flex items-center gap-3"><img src={logo.url} alt="Signal Connect Africa logo" className="size-12 object-contain"/>© {new Date().getFullYear()} Signal Connect Africa Academy</span><Link to="/admin" className="footer-quiet">Learning. Opportunity. Impact.</Link></div></footer>
       </AcademyUserContext.Provider>
     </QueryClientProvider>
   );

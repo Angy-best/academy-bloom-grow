@@ -36,30 +36,48 @@ export type Database = {
         Row: {
           attempt_id: string | null
           certificate_row_id: string | null
+          clock_updated_at: string
           deadline: string | null
           id: string
+          interruption_count: number
+          paused: boolean
+          payment_id: string | null
           questions: Json
           quiz_id: string
+          remaining_seconds: number | null
+          saved_answers: number[]
           started_at: string
           user_id: string
         }
         Insert: {
           attempt_id?: string | null
           certificate_row_id?: string | null
+          clock_updated_at?: string
           deadline?: string | null
           id?: string
+          interruption_count?: number
+          paused?: boolean
+          payment_id?: string | null
           questions: Json
           quiz_id: string
+          remaining_seconds?: number | null
+          saved_answers?: number[]
           started_at?: string
           user_id: string
         }
         Update: {
           attempt_id?: string | null
           certificate_row_id?: string | null
+          clock_updated_at?: string
           deadline?: string | null
           id?: string
+          interruption_count?: number
+          paused?: boolean
+          payment_id?: string | null
           questions?: Json
           quiz_id?: string
+          remaining_seconds?: number | null
+          saved_answers?: number[]
           started_at?: string
           user_id?: string
         }
@@ -96,6 +114,7 @@ export type Database = {
       }
       certificates: {
         Row: {
+          available_at: string
           certificate_id: string
           certification: string
           exam_score: number | null
@@ -108,6 +127,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          available_at?: string
           certificate_id: string
           certification: string
           exam_score?: number | null
@@ -120,6 +140,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          available_at?: string
           certificate_id?: string
           certification?: string
           exam_score?: number | null
@@ -472,6 +493,7 @@ export type Database = {
           participant_count: number
           participant_label: string
           pass_score: number | null
+          payments_required: boolean
           published: boolean
           rating: number
           sort_order: number
@@ -498,6 +520,7 @@ export type Database = {
           participant_count?: number
           participant_label?: string
           pass_score?: number | null
+          payments_required?: boolean
           published?: boolean
           rating?: number
           sort_order?: number
@@ -524,6 +547,7 @@ export type Database = {
           participant_count?: number
           participant_label?: string
           pass_score?: number | null
+          payments_required?: boolean
           published?: boolean
           rating?: number
           sort_order?: number
@@ -534,26 +558,41 @@ export type Database = {
       }
       quiz_attempts: {
         Row: {
+          assessment_category: string | null
+          attempt_number: number
           completed_at: string
           id: string
           passed: boolean
+          payment_id: string | null
           quiz_id: string
+          result_available_at: string
+          retry_at: string | null
           score: number
           user_id: string
         }
         Insert: {
+          assessment_category?: string | null
+          attempt_number?: number
           completed_at?: string
           id?: string
           passed: boolean
+          payment_id?: string | null
           quiz_id: string
+          result_available_at?: string
+          retry_at?: string | null
           score: number
           user_id: string
         }
         Update: {
+          assessment_category?: string | null
+          attempt_number?: number
           completed_at?: string
           id?: string
           passed?: boolean
+          payment_id?: string | null
           quiz_id?: string
+          result_available_at?: string
+          retry_at?: string | null
           score?: number
           user_id?: string
         }
@@ -662,6 +701,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      academy_attempt_history: { Args: never; Returns: Json }
       claim_curriculum_job: {
         Args: { target_program?: string }
         Returns: {
@@ -695,6 +735,15 @@ export type Database = {
       }
       new_free_certificate_id: { Args: never; Returns: string }
       run_academy_curriculum_callback: { Args: never; Returns: undefined }
+      save_academy_answers: {
+        Args: {
+          answer_values: number[]
+          pause_session?: boolean
+          report_interruption?: boolean
+          target_session: string
+        }
+        Returns: Json
+      }
       schedule_academy_curriculum: {
         Args: { callback_secret: string }
         Returns: undefined

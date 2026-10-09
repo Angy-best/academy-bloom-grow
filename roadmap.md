@@ -1,11 +1,13 @@
 # Academy roadmap
-- [ ] Replace logo across site/footer/certificates and remove Terms and Conditions apply.
-- [ ] Add red assessment notice and featured post-submission benefits notice.
-- [ ] Add durable answer autosave, interruption resume, countdown and numbered question navigation with confirmed submission.
-- [ ] Implement 3-day paid/featured result release, immediate free results, full-question scoring and retake windows (free 2 weeks, paid 4 weeks, featured 1 week).
-- [ ] Add payment-required paid/featured retakes, result/certificate attempt history and share actions in My Certificates.
-- [ ] Add featured-only observed interruption counts and informational suspicious flags to admin learners.
-- [ ] Test timing, scores, certificate eligibility, result release and retake rules; verify complete learner flow.
+- [x] Replace logo across site/footer/certificates and remove Terms and Conditions apply.
+- [x] Add red assessment notice and featured post-submission benefits notice.
+- [x] Add durable answer autosave, interruption resume, countdown and numbered question navigation with confirmed submission.
+- [x] Implement 3-day paid/featured result release, immediate free results, full-question scoring and retake windows (free 2 weeks, paid 4 weeks, featured 1 week).
+- [x] Add result/certificate attempt history and share actions in My Certificates; verified second trial and professional certificate PNG download.
+- [ ] Activate payment-required paid/featured attempts and retakes — waiting for user payment guidelines; payment reservation checks are prepared but disabled.
+- [ ] Connect external AI monitoring — waiting for collaboration guidelines; requested notice retained, no AI/camera service activated.
+- [x] Add featured-only observed interruption counts and informational suspicious flags to admin learners.
+- [x] Test timing, scores, certificate eligibility, result release and retake rules; verified signed-in submission, hidden/released results, retry rejection, second trial, and downloaded logo artwork; temporary checks removed.
 - [x] Save quiz percentages for revisiting only their quiz page, excluded from admin exam records; submitted result survived navigation and reload.
 - [x] Show paid/featured notices before questions, including assessments not ready; enrolled catalog selection navigated to My Learning.
 - [x] Add browser-only question copy deterrence and admin learner group counts; group rules tested.

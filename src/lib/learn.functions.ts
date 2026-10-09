@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { isCourseLocked } from './catalog-rules';
 import { isFreeCourse, type Assessment } from './free-course-rules';
 import type { CertificateData } from '@/components/academy/certificate';
+import type { AssessmentResult } from './assessment-rules';
 
 /** Signed-in learners can open any published course; paid ones lock once payments go live. */
 export const getCourseLessons = createServerFn({ method: 'GET' })
@@ -44,5 +45,8 @@ export const startAssessment = createServerFn({method:'POST'}).middleware([requi
  const {data:result,error}=await context.supabase.rpc('start_academy_assessment',{target_quiz:data.quizId}); if(error)throw new Error(error.message); return result as unknown as Assessment;
 });
 export const submitAssessment = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((i:unknown)=>z.object({sessionId:z.string().uuid(),answers:z.array(z.number().int().min(-1).max(3)).min(1).max(50)}).parse(i)).handler(async({data,context})=>{
- const {data:result,error}=await context.supabase.rpc('submit_academy_assessment',{target_session:data.sessionId,answers:data.answers}); if(error)throw new Error(error.message); return result as unknown as {score:number;passed:boolean;certificate:CertificateData|null};
+ const {data:result,error}=await context.supabase.rpc('submit_academy_assessment',{target_session:data.sessionId,answers:data.answers}); if(error)throw new Error(error.message); return result as unknown as AssessmentResult;
+});
+export const saveAssessmentAnswers=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((i:unknown)=>z.object({sessionId:z.string().uuid(),answers:z.array(z.number().int().min(-1).max(3)).min(1).max(50),pause:z.boolean().default(false),interrupted:z.boolean().default(false)}).parse(i)).handler(async({data,context})=>{
+ const {data:result,error}=await context.supabase.rpc('save_academy_answers',{target_session:data.sessionId,answer_values:data.answers,pause_session:data.pause,report_interruption:data.interrupted});if(error)throw new Error(error.message);return result as unknown as {remaining_seconds:number|null;saved:boolean};
 });

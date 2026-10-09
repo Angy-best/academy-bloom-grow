@@ -1,0 +1,8 @@
+import { Link } from '@tanstack/react-router';
+import { CircleCheck } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { displayDate, type AssessmentResult } from '@/lib/assessment-rules';
+import { FeaturedSubmissionNotice } from './assessment-notice';
+export function AssessmentResultView({result}:{result:AssessmentResult}) {
+ return <div role="status" className="space-y-5 py-6"><h3 className="flex items-center gap-3 text-xl font-semibold"><CircleCheck className="shrink-0 text-success"/>You have successfully submitted your assessment.</h3>{result.score===null?<><p>Thank you. You will receive your result in 3 days. Please come back and check My Certificates in your SCA Academy portal for your result.</p>{result.available_at&&<p className="text-sm text-muted-foreground">Available: {displayDate(result.available_at)}</p>}{result.category==='featured'&&<FeaturedSubmissionNotice/>}</>:<><p className={`text-3xl font-bold ${result.passed?'text-success':'text-destructive'}`}>{result.score}% · {result.passed?'PASS':'FAIL'}</p>{result.passed?<p>Congratulations! Your certificate is available in My Certificates.</p>:<><p>You did not pass. You can try this certification again in {result.category==='free'?'2 weeks':result.category==='featured'?'1 week':'4 weeks'}.</p>{result.retry_at&&<p className="text-sm">Try again from {displayDate(result.retry_at)}.</p>}</>}</>}<Button asChild variant="outline"><Link to="/dashboard" search={{view:'certificates'}}>My Certificates</Link></Button></div>;
+}

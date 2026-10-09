@@ -99,6 +99,13 @@
       "when": 1791580853938,
       "tag": "0013_assessment_autosave_release_and_retakes",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1791581019479,
+      "tag": "0014_preserve_final_attempts_on_learning_removal",
+      "breakpoints": true
     }
   ]
 }

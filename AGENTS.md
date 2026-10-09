@@ -26,4 +26,4 @@
 - Persist assessment answers and active-time budgets atomically, with serialized answer saves and active-session clock checkpoints; interruption recovery never starts a new attempt.
 - Derive result release and retry availability from stored timestamps during reads, without scheduled work; reserve one verified payment per attempt only when program payment enforcement is activated.
 - Keep attempt history behind an owner-authenticated redacted database function so pending scores and certificates cannot leak through direct reads or verification.
-- Remove one learner programme through an owner-authenticated atomic database function so its enrollment, lesson progress, and assessment history are deleted together.
+- Remove enrollment and lesson/module progress atomically while preserving submitted final attempts and certificates, preventing removal/re-enrollment from bypassing retry windows.

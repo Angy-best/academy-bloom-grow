@@ -11,9 +11,9 @@ import { AssessmentResultView } from './assessment-result';
 export function AssessmentPanel({assessment,onDone,proctored=false}:{assessment:Assessment;onDone:()=>void;onModuleComplete?:()=>void;proctored?:boolean}) {
  const initial=assessment.answers?.length===assessment.questions.length?assessment.answers:Array(assessment.questions.length).fill(-1) as number[];
  const [answers,setAnswers]=useState<number[]>(initial),[index,setIndex]=useState(0),[result,setResult]=useState<AssessmentResult|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[confirm,setConfirm]=useState(false),[saveStatus,setSaveStatus]=useState('Answer saved'),[remaining,setRemaining]=useState<number|null>(assessment.remaining_seconds??null),[offline,setOffline]=useState(false);
- const answersRef=useRef(answers),remainingRef=useRef(remaining),sent=useRef(false),queue=useRef<Promise<unknown>>(Promise.resolve()),paused=useRef(false);
+ const answersRef=useRef(answers),sent=useRef(false),queue=useRef<Promise<unknown>>(Promise.resolve()),paused=useRef(false);
  const saveFn=useServerFn(saveAssessmentAnswers),submitFn=useServerFn(submitAssessment);
- answersRef.current=answers;remainingRef.current=remaining;
+ answersRef.current=answers;
  function persist(pause=false,interrupted=false){
   setSaveStatus('Saving…'); const values=[...answersRef.current];
   queue.current=queue.current.catch(()=>undefined).then(async()=>{const r=await saveFn({data:{sessionId:assessment.session_id,answers:values,pause,interrupted}});setRemaining(r.remaining_seconds);setSaveStatus('Answer saved');}).catch(()=>{setSaveStatus('Not saved — reconnecting');});
@@ -26,14 +26,14 @@ export function AssessmentPanel({assessment,onDone,proctored=false}:{assessment:
   const key=`sca-assessment-${assessment.session_id}`;
   try{const stored=JSON.parse(localStorage.getItem(key)??'null') as number[]|null;if(stored?.length===initial.length&&stored.every(v=>Number.isInteger(v)&&v>=-1&&v<=3)){answersRef.current=stored;setAnswers(stored);void persist();}}catch{/* Recovery cache is optional. */}
   const tick=setInterval(()=>{if(!paused.current)setRemaining(v=>v===null?null:Math.max(0,v-1));},1000);
-  const sync=setInterval(()=>{if(!paused.current&&!sent.current)void persist();},20000);
+  const sync=assessment.remaining_seconds===null||assessment.remaining_seconds===undefined?null:setInterval(()=>{if(!paused.current&&!sent.current)void persist();},20000);
   const onOffline=()=>{paused.current=true;setOffline(true);setSaveStatus('Offline — answers saved on this device');};
   const onOnline=()=>{paused.current=false;setOffline(false);void persist(false,true);};
   const onVis=()=>{paused.current=document.hidden;if(document.hidden)void persist(true,false);else void persist(false,false);};
   const onHide=()=>{paused.current=true;void persist(true,false);};
   const onKey=(e:KeyboardEvent)=>{const k=e.key.toLowerCase();if(proctored&&(k==='printscreen'||k==='f12'||((e.ctrlKey||e.metaKey)&&['c','v','p','s'].includes(k))))e.preventDefault();};
   window.addEventListener('offline',onOffline);window.addEventListener('online',onOnline);document.addEventListener('visibilitychange',onVis);window.addEventListener('pagehide',onHide);window.addEventListener('keydown',onKey);
-  return()=>{clearInterval(tick);clearInterval(sync);window.removeEventListener('offline',onOffline);window.removeEventListener('online',onOnline);document.removeEventListener('visibilitychange',onVis);window.removeEventListener('pagehide',onHide);window.removeEventListener('keydown',onKey);};
+  return()=>{clearInterval(tick);if(sync!==null)clearInterval(sync);window.removeEventListener('offline',onOffline);window.removeEventListener('online',onOnline);document.removeEventListener('visibilitychange',onVis);window.removeEventListener('pagehide',onHide);window.removeEventListener('keydown',onKey);};
  // Event callbacks use current answer refs and serialized saves.
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[assessment.session_id,result]);

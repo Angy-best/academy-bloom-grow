@@ -85,6 +85,13 @@
       "when": 1791571619870,
       "tag": "0011_quiz_percentage_and_certificate_identifiers",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1791571636854,
+      "tag": "0012_edge_safe_numeric_certificate_generator",
+      "breakpoints": true
     }
   ]
 }

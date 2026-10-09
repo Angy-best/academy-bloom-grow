@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { queryOptions, useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, FileText, PlayCircle, Lock, Download, CircleCheck, TriangleAlert, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getCourseLessons, completeLesson, startAssessment } from '@/lib/learn.functions';
-import { isFreeCourse, type Assessment } from '@/lib/free-course-rules';
+import { isFreeCourse, moduleQuizScore, type Assessment } from '@/lib/free-course-rules';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { AssessmentPanel } from '@/components/academy/assessment';
 import { academyHead } from '@/lib/academy-queries';
@@ -23,10 +23,11 @@ export const Route = createFileRoute('/_authenticated/learn/$programId')({
 function Learn() {
   const { programId } = Route.useParams();
   const { data } = useSuspenseQuery(courseQuery(programId));
-  const qc=useQueryClient();const [assessment,setAssessment]=useState<Assessment|null>(null);const [message,setMessage]=useState('');const [busy,setBusy]=useState(false);const [notice,setNotice]=useState<string|null>(null);
+  const qc=useQueryClient();const [assessment,setAssessment]=useState<Assessment|null>(null);const [message,setMessage]=useState('');const [busy,setBusy]=useState(false);const [notice,setNotice]=useState<string|null>(null);const [noticeDismissed,setNoticeDismissed]=useState(false);
   async function begin(quizId:string){setBusy(true);setMessage('');try{setAssessment(await startAssessment({data:{quizId}}));}catch(e){setMessage(e instanceof Error?e.message:'Unable to open assessment.');}finally{setBusy(false);}}
   async function done(lessonId:string){setBusy(true);try{await completeLesson({data:{lessonId}});await qc.invalidateQueries({queryKey:['course-lessons',programId]});await qc.invalidateQueries({queryKey:['academy-account']});}catch(e){setMessage(e instanceof Error?e.message:'Unable to record progress.');}finally{setBusy(false);}}
   const free=!!data&&isFreeCourse(data.program.fee_ngn,data.program.catalog_section);
+  useEffect(()=>{if(data&&!free&&!data.locked&&!noticeDismissed)setNotice(data.quizzes.find(q=>q.kind==='final')?.id??'not-ready');},[data,free,noticeDismissed]);
   const back = <Button asChild variant="ghost"><Link to="/dashboard" search={{ view: 'my' }}><ArrowLeft />My Academy</Link></Button>;
   if (!data) return <main className="site-width py-16">{back}<p className="mt-6">This course isn’t available.</p></main>;
   return <main className="site-width py-12">
@@ -35,14 +36,15 @@ function Learn() {
     <h1 className="mt-3 text-3xl font-bold sm:text-4xl">{data.program.title}</h1>
     <p className="mt-4 max-w-2xl text-muted-foreground">{data.program.description}</p>
     {data.locked ? <div className="mt-10 border bg-card p-8 text-center"><Lock className="mx-auto text-primary" /><p className="mt-4 font-semibold">Complete payment to unlock this course.</p></div>
+      : !free ? <section className="mt-10 border-t py-8"><h2 className="text-2xl">Assessment</h2>{assessment ? <AssessmentPanel key={assessment.session_id} assessment={assessment} proctored onDone={()=>{void qc.invalidateQueries({queryKey:['course-lessons',programId]});void qc.invalidateQueries({queryKey:['academy-account']});}}/> : <Button className="mt-5" onClick={()=>setNotice(data.quizzes.find(q=>q.kind==='final')?.id??'not-ready')}>Take assessment</Button>}</section>
       : data.modules.length === 0 && data.quizzes.length === 0 ? <p className="mt-10 border bg-card p-8 text-center text-muted-foreground">Lessons for this course will appear here soon.</p>
       : <CourseStepper data={data} free={free} busy={busy} assessment={assessment} onDone={done} onBegin={begin} onNotice={setNotice} onAssessmentDone={()=>{void qc.invalidateQueries({queryKey:['course-lessons',programId]});void qc.invalidateQueries({queryKey:['academy-account']});}} onModuleComplete={()=>setAssessment(null)}/>}
-    <Dialog open={!!notice} onOpenChange={o=>{if(!o)setNotice(null);}}><DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-2xl"><DialogTitle className="flex items-center gap-2"><TriangleAlert className="text-primary"/>Before you begin</DialogTitle><DialogDescription>Please read this notice carefully.</DialogDescription><div className="space-y-4 text-sm leading-relaxed">
+    <Dialog open={!!notice} onOpenChange={o=>{if(!o){setNoticeDismissed(true);setNotice(null);}}}><DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-2xl"><DialogTitle className="flex items-center gap-2"><TriangleAlert className="text-primary"/>Before you begin</DialogTitle><DialogDescription>Please read this notice carefully.</DialogDescription><div className="space-y-4 text-sm leading-relaxed">
       <section><h3 className="font-semibold">Device</h3><p>You are strongly advised not to use a mobile phone for this assessment, as the user experience may vary across devices. Phone calls or other interruptions may also affect your assessment.</p></section>
       <section><h3 className="font-semibold">Browser navigation</h3><p>Do not use your browser’s Back button during the assessment.</p></section>
       <section><h3 className="font-semibold">Assessment and proctoring requirements</h3><p>This is an AI-proctored assessment. You are required to remain focused on the browser tab running the assessment. Activities outside the assessment may result in its termination.</p><p className="mt-2">While taking the assessment, do not:</p><ul className="mt-1 list-disc space-y-1 pl-5"><li>Minimise the browser window.</li><li>Resize the browser window.</li><li>Open another browser tab.</li><li>Open another programme or application.</li><li>Take screenshots.</li><li>Use Ctrl + C.</li><li>Use Ctrl + V.</li><li>Press Print Screen.</li><li>Press F12.</li></ul></section>
       <section><h3 className="font-semibold">Other conditions</h3><ul className="list-disc space-y-1 pl-5"><li>Use a stable internet connection and a fully charged or plugged-in device.</li><li>Close other tabs and applications before you start.</li><li>Once started, the assessment cannot be paused or resumed.</li><li>If you leave or are removed, only the questions you answered will be scored, you forfeit the examination, and no refund will be issued.</li><li>The assessment must be completed by you alone, without outside help or materials.</li></ul></section>
-    </div><div className="mt-2 flex flex-wrap gap-3"><Button onClick={()=>{const id=notice;setNotice(null);if(id)void begin(id);}}>Take assessment</Button><Button variant="outline" onClick={()=>setNotice(null)}>No, not yet ready</Button></div></DialogContent></Dialog>
+    </div><div className="mt-2 flex flex-wrap gap-3"><Button onClick={()=>{const id=notice;setNoticeDismissed(true);setNotice(null);if(id==='not-ready'){setMessage('This assessment is not ready yet. Your enrollment remains in My Learning.');}else if(id)void begin(id);}}>Take assessment</Button><Button variant="outline" onClick={()=>{setNoticeDismissed(true);setNotice(null);}}>No, not yet ready</Button></div></DialogContent></Dialog>
     {message&&<p role="alert" className="mt-5 text-sm text-destructive">{message}</p>}
   </main>;
 }
@@ -88,7 +90,7 @@ function CourseStepper({ data, free, busy, assessment, onDone, onBegin, onNotice
           {step.lesson.url && step.lesson.content_type === 'pdf' && <iframe title={step.lesson.title} src={step.lesson.url} className="mt-4 h-[70vh] w-full border" />}
           {step.lesson.url && <Button asChild variant="outline" size="sm" className="mt-4"><a href={step.lesson.url} target="_blank" rel="noopener noreferrer"><Download />{step.lesson.file_name ?? 'Open file'}</a></Button>}
         </>}
-        {step.kind === 'quiz' && <><h2 className="mt-5 text-xl font-bold">Module {step.module + 1} Quiz</h2>{assessment?.kind === 'module' ? <AssessmentPanel key={assessment.session_id} assessment={assessment} onDone={onAssessmentDone} onModuleComplete={onModuleComplete}/> : !step.done && <Button variant="outline" className="mt-4" disabled={busy || !!assessment} onClick={() => step.quizId && onBegin(step.quizId)}>Take module quiz</Button>}</>}
+        {step.kind === 'quiz' && <><h2 className="mt-5 text-xl font-bold">Module {step.module + 1} Quiz</h2>{assessment?.kind === 'module' && assessment.questions.length > 0 && step.quizId === data.quizzes.find(q=>q.id===step.quizId)?.id ? <AssessmentPanel key={assessment.session_id} assessment={assessment} onDone={onAssessmentDone} onModuleComplete={onModuleComplete}/> : step.quizId && moduleQuizScore(data.moduleQuizResults,step.quizId)!==null ? <p role="status" className="mt-5 text-3xl font-bold">{moduleQuizScore(data.moduleQuizResults,step.quizId)}%</p> : <Button variant="outline" className="mt-4" disabled={busy || !!assessment} onClick={() => step.quizId && onBegin(step.quizId)}>Take module quiz</Button>}</>}
         {step.kind === 'lesson' && step.last && step.refs && step.refs.length > 0 && <div className="mt-6 border-t pt-5"><h3 className="text-sm font-semibold">References &amp; Further Reading</h3><ul className="mt-2 space-y-2 text-sm">{step.refs.filter(r => r.url.startsWith('https://')).map(r => <li key={r.url}><a className="text-primary underline" href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a></li>)}</ul></div>}
         <div className="mt-8 flex flex-wrap items-center gap-3 border-t pt-5">
           {idx > 0 && <Button variant="ghost" onClick={() => moveTo(idx - 1)}><ArrowLeft />Previous</Button>}

@@ -10,7 +10,7 @@ import { AssessmentResultView } from './assessment-result';
 
 export function AssessmentPanel({assessment,onDone,proctored=false}:{assessment:Assessment;onDone:()=>void;onModuleComplete?:()=>void;proctored?:boolean}) {
  const initial=assessment.answers?.length===assessment.questions.length?assessment.answers:Array(assessment.questions.length).fill(-1) as number[];
- const [answers,setAnswers]=useState<number[]>(initial),[index,setIndex]=useState(0),[result,setResult]=useState<AssessmentResult|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[confirm,setConfirm]=useState(false),[saveStatus,setSaveStatus]=useState('Answer saved'),[remaining,setRemaining]=useState<number|null>(assessment.remaining_seconds??null),[offline,setOffline]=useState(false);
+ const [answers,setAnswers]=useState<number[]>(initial),[index,setIndex]=useState(0),[result,setResult]=useState<AssessmentResult|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[confirm,setConfirm]=useState(false),[saveStatus,setSaveStatus]=useState(initial.some(v=>v>=0)?'Answer saved':'Ready'),[remaining,setRemaining]=useState<number|null>(assessment.remaining_seconds??null),[offline,setOffline]=useState(false);
  const answersRef=useRef(answers),sent=useRef(false),queue=useRef<Promise<unknown>>(Promise.resolve()),paused=useRef(false);
  const saveFn=useServerFn(saveAssessmentAnswers),submitFn=useServerFn(submitAssessment);
  answersRef.current=answers;
@@ -19,7 +19,7 @@ export function AssessmentPanel({assessment,onDone,proctored=false}:{assessment:
   queue.current=queue.current.catch(()=>undefined).then(async()=>{const r=await saveFn({data:{sessionId:assessment.session_id,answers:values,pause,interrupted}});setRemaining(r.remaining_seconds);setSaveStatus('Answer saved');}).catch(()=>{setSaveStatus('Not saved — reconnecting');});
   return queue.current;
  }
- function choose(value:number){const next=answersRef.current.map((v,i)=>i===index?value:v);answersRef.current=next;setAnswers(next);void persist();}
+ function choose(value:number){const next=answersRef.current.map((v,i)=>i===index?value:v);answersRef.current=next;setAnswers(next);if(navigator.onLine)void persist();else setSaveStatus('Offline — saved on this device');}
  async function submit(){if(sent.current)return;sent.current=true;setBusy(true);setError('');setConfirm(false);try{await queue.current;const r=await submitFn({data:{sessionId:assessment.session_id,answers:answersRef.current}});setResult(r);onDone();}catch(e){sent.current=false;setError(e instanceof Error?e.message:'Unable to submit. Your saved answers remain available.');}finally{setBusy(false);}}
  useEffect(()=>{
   if(result)return;
@@ -29,11 +29,11 @@ export function AssessmentPanel({assessment,onDone,proctored=false}:{assessment:
   const sync=assessment.remaining_seconds===null||assessment.remaining_seconds===undefined?null:setInterval(()=>{if(!paused.current&&!sent.current)void persist();},20000);
   const onOffline=()=>{paused.current=true;setOffline(true);setSaveStatus('Offline — answers saved on this device');};
   const onOnline=()=>{paused.current=false;setOffline(false);void persist(false,true);};
-  const onVis=()=>{paused.current=document.hidden;if(document.hidden)void persist(true,false);else void persist(false,false);};
+  const onVis=()=>{paused.current=document.hidden||!navigator.onLine;if(navigator.onLine)void persist(document.hidden,false);};
   const onHide=()=>{paused.current=true;void persist(true,false);};
   const onKey=(e:KeyboardEvent)=>{const k=e.key.toLowerCase();if(proctored&&(k==='printscreen'||k==='f12'||((e.ctrlKey||e.metaKey)&&['c','v','p','s'].includes(k))))e.preventDefault();};
   window.addEventListener('offline',onOffline);window.addEventListener('online',onOnline);document.addEventListener('visibilitychange',onVis);window.addEventListener('pagehide',onHide);window.addEventListener('keydown',onKey);
-  return()=>{clearInterval(tick);if(sync!==null)clearInterval(sync);window.removeEventListener('offline',onOffline);window.removeEventListener('online',onOnline);document.removeEventListener('visibilitychange',onVis);window.removeEventListener('pagehide',onHide);window.removeEventListener('keydown',onKey);};
+  return()=>{clearInterval(tick);if(sync!==null)clearInterval(sync);if(!sent.current&&navigator.onLine)void persist(true,false);window.removeEventListener('offline',onOffline);window.removeEventListener('online',onOnline);document.removeEventListener('visibilitychange',onVis);window.removeEventListener('pagehide',onHide);window.removeEventListener('keydown',onKey);};
  // Event callbacks use current answer refs and serialized saves.
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[assessment.session_id,result]);

@@ -30,14 +30,15 @@ export const adminLogout = createServerFn({ method: 'POST' }).handler(async () =
 
 export const adminOverview = createServerFn({ method: 'GET' }).handler(async () => {
   const db = await requireAdmin();
-  const [profiles, programs, enrollments, certs, attempts] = await Promise.all([
+  const [profiles, programs, enrollments, certs, attempts, sessions] = await Promise.all([
     db.from('profiles').select('id,first_name,last_name,email,phone,created_at').order('created_at', { ascending: false }),
     db.from('programs').select('id,title,fee_ngn,catalog_section').is('deleted_at', null),
     db.from('enrollments').select('user_id,program_id,status,enrolled_at'),
     db.from('certificates').select('id', { count: 'exact', head: true }),
     db.from('quiz_attempts').select('id,score,passed,completed_at,user_id,quizzes!inner(title,kind,programs(title))').eq('quizzes.kind', 'final').order('completed_at', { ascending: false }),
+    db.from('assessment_sessions').select('user_id,interruption_count,quizzes!inner(programs!inner(catalog_section))').gt('interruption_count',0).eq('quizzes.programs.catalog_section','featured'),
   ]);
-  fail('Unable to load dashboard.', profiles.error || programs.error || enrollments.error || certs.error || attempts.error);
+  fail('Unable to load dashboard.', profiles.error || programs.error || enrollments.error || certs.error || attempts.error || sessions.error);
   const progById = new Map((programs.data ?? []).map(p => [p.id, p]));
   const people = new Map((profiles.data ?? []).map(p => [p.id, p]));
   const finals = (attempts.data ?? []).filter(a => a.quizzes?.kind === 'final');
@@ -47,7 +48,7 @@ export const adminOverview = createServerFn({ method: 'GET' }).handler(async () 
     const kind = p.catalog_section === 'featured' ? 'featured' : p.fee_ngn > 0 ? 'paid' : 'free';
     const set = kindsByUser.get(e.user_id) ?? new Set(); set.add(kind); kindsByUser.set(e.user_id, set);
   }
-  const users = (profiles.data ?? []).map(p => ({ ...p, kinds: [...(kindsByUser.get(p.id) ?? [])] }));
+  const users = (profiles.data ?? []).map(p => ({ ...p, kinds: [...(kindsByUser.get(p.id) ?? [])], interruptions:(sessions.data??[]).filter(s=>s.user_id===p.id).reduce((total,s)=>total+s.interruption_count,0) }));
   return {
     totalLearners: users.length,
     activeLearners: new Set((enrollments.data ?? []).filter(e => e.status !== 'Completed').map(e => e.user_id)).size,

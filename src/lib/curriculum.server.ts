@@ -47,9 +47,9 @@ export async function processCurriculum(db: DB, programId: string | undefined, a
    payload = output as Json;
   } else {
    const quizzes = existing?.flatMap(m => m.quizzes.flatMap(q => q.quiz_questions.map(v => v.prompt))) ?? [];
-   const call = createResponsesCall(request, config, [{ role: 'user', content: `Write exactly 50 new final examination MCQs for "${program.title}" based ONLY on this taught material: ${JSON.stringify(existing?.map(m => ({ title: m.title, lessons: m.course_lessons })))}. Balance 10 questions per module. Mix concepts, application, scenarios, problem solving, professional judgment and reasoning. Make later questions moderately harder. Do not copy these module quiz questions: ${JSON.stringify(quizzes)}. Four plausible options and one correct index 0-3 per question.` }], instructions, finalSchema);
+   const call = createResponsesCall(request, config, [{ role: 'user', content: `Write exactly 30 new final examination MCQs (mostly conceptual and scenario questions; at most 3 short, simple calculations) for "${program.title}" based ONLY on this taught material: ${JSON.stringify(existing?.map(m => ({ title: m.title, lessons: m.course_lessons })))}. Balance 10 questions per module. Mix concepts, application, scenarios, problem solving, professional judgment and reasoning. Make later questions moderately harder. Do not copy these module quiz questions: ${JSON.stringify(quizzes)}. Four plausible options and one correct index 0-3 per question.` }], instructions, finalSchema);
    const output = await call.result.output; if (!output) throw new Error('No examination was generated.');
-   validateQuestions(output.questions, 50);
+   validateQuestions(output.questions, 30);
    if (output.questions.some(q => quizzes.some(p => p.toLowerCase().trim() === q.prompt.toLowerCase().trim()))) throw new Error('Final examination repeated a module question.');
    payload = output as Json;
   }

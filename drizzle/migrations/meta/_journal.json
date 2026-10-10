@@ -120,6 +120,13 @@
       "when": 1791582253750,
       "tag": "0016_allow_up_to_eight_options_paid_exams",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1791669356503,
+      "tag": "0017_free_final_thirty_questions",
+      "breakpoints": true
     }
   ]
 }

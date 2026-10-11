@@ -33,4 +33,4 @@
 - [x] Create signed-in sidebar views and profile settings.
 - [x] Create public certificate verification and earned-certificate actions.
 - [x] Test key rules, public verification, and signed-in enrollment/profile flow.
-- [x] Supply original leadership learning materials and automatic certificate issuance; paid and featured learning specifications remain outside this request.
+- [x] Supply original leadership learning materials and automatic certificate issuance; paid and featured learning specifications remain outside this request.- [x] Timer grace rules, expiry notice, country/phone signup, admin per-certification results with editable unreleased scores, featured pass messages

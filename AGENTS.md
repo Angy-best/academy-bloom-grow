@@ -27,3 +27,5 @@
 - Derive result release and retry availability from stored timestamps during reads, without scheduled work; reserve one verified payment per attempt only when program payment enforcement is activated.
 - Keep attempt history behind an owner-authenticated redacted database function so pending scores and certificates cannot leak through direct reads or verification.
 - Remove enrollment and lesson/module progress atomically while preserving submitted final attempts and certificates, preventing removal/re-enrollment from bypassing retry windows.
+- Exam clock recovery is computed server-side in the start/save functions from clock checkpoints (free: away time never counts; paid/featured: away time counts only beyond a grace window); clients never supply elapsed time.
+- Admins edit unreleased paid/featured scores only through a service-only atomic function that also reconciles retry dates and pending certificates.

@@ -31,11 +31,11 @@ export const adminLogout = createServerFn({ method: 'POST' }).handler(async () =
 export const adminOverview = createServerFn({ method: 'GET' }).handler(async () => {
   const db = await requireAdmin();
   const [profiles, programs, enrollments, certs, attempts] = await Promise.all([
-    db.from('profiles').select('id,first_name,last_name,email,phone,created_at').order('created_at', { ascending: false }),
+    db.from('profiles').select('id,first_name,last_name,email,phone,country,created_at').order('created_at', { ascending: false }),
     db.from('programs').select('id,title,fee_ngn,catalog_section').is('deleted_at', null),
     db.from('enrollments').select('user_id,program_id,status,enrolled_at'),
     db.from('certificates').select('id', { count: 'exact', head: true }),
-    db.from('quiz_attempts').select('id,score,passed,completed_at,user_id,quizzes!inner(title,kind,programs(title))').eq('quizzes.kind', 'final').order('completed_at', { ascending: false }),
+    db.from('quiz_attempts').select('id,score,passed,completed_at,result_available_at,attempt_number,user_id,quizzes!inner(title,kind,programs(id,title,catalog_section,fee_ngn))').eq('quizzes.kind', 'final').order('completed_at', { ascending: false }),
   ]);
   fail('Unable to load dashboard.', profiles.error || programs.error || enrollments.error || certs.error || attempts.error);
   const progById = new Map((programs.data ?? []).map(p => [p.id, p]));
@@ -56,6 +56,7 @@ export const adminOverview = createServerFn({ method: 'GET' }).handler(async () 
     examsCompleted: finals.length,
     passRate: finals.length ? Math.round((finals.filter(a => a.passed).length / finals.length) * 100) : 0,
     users,
+    certificationResults: (programs.data ?? []).filter(p => p.catalog_section === 'featured' || p.fee_ngn > 0).map(p => ({ id: p.id, title: p.title, featured: p.catalog_section === 'featured', results: finals.filter(a => a.quizzes?.programs?.id === p.id).map(a => { const who = people.get(a.user_id); return { id: a.id, learner: who ? `${who.first_name} ${who.last_name}` : 'Learner', country: who?.country ?? null, phone: who?.phone ?? null, score: a.score, passed: a.passed, attempt: a.attempt_number, shown: Date.parse(a.result_available_at) <= Date.now(), available_at: a.result_available_at }; }) })),
     recentRegistrations: users,
     recentResults: finals.map(a => {
       const who = people.get(a.user_id);
@@ -227,4 +228,11 @@ export const prepareCurriculum = createServerFn({ method: 'POST' }).inputValidat
  if (data.resume) await db.from('curriculum_jobs').update({ status: 'queued', error_message: null }).eq('program_id', data.id).in('status', ['failed','paused']);
  const apiKey = process.env['LOVABLE_API_KEY'] ?? '';
  return processCurriculum(db, data.id, apiKey);
+});
+
+export const setAttemptScore = createServerFn({ method: 'POST' }).inputValidator((i: unknown) => z.object({ id: uuid, score: z.number().int().min(0).max(100) }).parse(i)).handler(async ({ data }) => {
+  const db = await requireAdmin();
+  const { error } = await db.rpc('admin_set_attempt_score', { target_attempt: data.id, new_score: data.score });
+  if (error) throw new Error(error.message);
+  return { ok: true };
 });

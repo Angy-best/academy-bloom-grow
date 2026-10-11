@@ -56,7 +56,7 @@ export const adminOverview = createServerFn({ method: 'GET' }).handler(async () 
     examsCompleted: finals.length,
     passRate: finals.length ? Math.round((finals.filter(a => a.passed).length / finals.length) * 100) : 0,
     users,
-    certificationResults: (programs.data ?? []).filter(p => p.catalog_section === 'featured' || p.fee_ngn > 0).map(p => ({ id: p.id, title: p.title, featured: p.catalog_section === 'featured', results: finals.filter(a => a.quizzes?.programs?.id === p.id).map(a => { const who = people.get(a.user_id); return { id: a.id, learner: who ? `${who.first_name} ${who.last_name}` : 'Learner', country: who?.country ?? null, phone: who?.phone ?? null, score: a.score, passed: a.passed, attempt: a.attempt_number, shown: Date.parse(a.result_available_at) <= Date.now(), available_at: a.result_available_at }; }) })),
+    certificationResults: (programs.data ?? []).filter(p => p.catalog_section === 'featured').map(p => ({ id: p.id, title: p.title, featured: p.catalog_section === 'featured', results: finals.filter(a => a.quizzes?.programs?.id === p.id).map(a => { const who = people.get(a.user_id); return { id: a.id, learner: who ? `${who.first_name} ${who.last_name}` : 'Learner', country: who?.country ?? null, phone: who?.phone ?? null, score: a.score, passed: a.passed, attempt: a.attempt_number, shown: Date.parse(a.result_available_at) <= Date.now(), available_at: a.result_available_at }; }) })),
     recentRegistrations: users,
     recentResults: finals.map(a => {
       const who = people.get(a.user_id);

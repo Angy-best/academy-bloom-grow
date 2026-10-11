@@ -11,7 +11,7 @@ import { AssessmentResultView } from './assessment-result';
 export function AssessmentPanel({assessment,onDone,proctored=false}:{assessment:Assessment;onDone:()=>void;onModuleComplete?:()=>void;proctored?:boolean}) {
  const initial=assessment.answers?.length===assessment.questions.length?assessment.answers:Array(assessment.questions.length).fill(-1) as number[];
  const [answers,setAnswers]=useState<number[]>(initial),[index,setIndex]=useState(0),[result,setResult]=useState<AssessmentResult|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[confirm,setConfirm]=useState(false),[saveStatus,setSaveStatus]=useState(initial.some(v=>v>=0)?'Answer saved':'Ready'),[remaining,setRemaining]=useState<number|null>(assessment.remaining_seconds??null),[offline,setOffline]=useState(false);
- const answersRef=useRef(answers),sent=useRef(false),queue=useRef<Promise<unknown>>(Promise.resolve()),paused=useRef(false);
+ const [expired,setExpired]=useState(false);const answersRef=useRef(answers),sent=useRef(false),queue=useRef<Promise<unknown>>(Promise.resolve()),paused=useRef(false);
  const saveFn=useServerFn(saveAssessmentAnswers),submitFn=useServerFn(submitAssessment);
  answersRef.current=answers;
  function persist(pause=false,interrupted=false){
@@ -38,11 +38,11 @@ export function AssessmentPanel({assessment,onDone,proctored=false}:{assessment:
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[assessment.session_id,result]);
  useEffect(()=>{try{if(result)localStorage.removeItem(`sca-assessment-${assessment.session_id}`);else localStorage.setItem(`sca-assessment-${assessment.session_id}`,JSON.stringify(answers));}catch{/* Cloud saving is primary. */}},[answers,result,assessment.session_id]);
- useEffect(()=>{if(remaining===0&&!result&&!sent.current)void submit();
+ useEffect(()=>{if(remaining===0&&!result&&!sent.current){setExpired(true);void submit();}
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[remaining,result]);
  const question=assessment.questions[index];
- if(result)return assessment.kind==='module'?<p role="status" className="py-5 text-3xl font-bold">{result.score}%</p>:<AssessmentResultView result={result}/>;
+ if(result)return assessment.kind==='module'?<p role="status" className="py-5 text-3xl font-bold">{result.score}%</p>:<AssessmentResultView result={result} expired={expired}/>;
  return <section className="mt-6" aria-label={assessment.title}>
   <header className="sticky top-0 z-20 mb-6 flex flex-wrap items-center justify-between gap-3 border-y bg-background py-4"><span role="status" className={`flex items-center gap-2 text-sm ${saveStatus==='Answer saved'?'text-success':'text-destructive'}`}><CircleCheck size={17}/>{saveStatus}</span><span className="flex items-center gap-2 text-sm"><Clock size={17}/>{remaining===null?'No time limit':`${Math.floor(remaining/60)}:${String(remaining%60).padStart(2,'0')}`}</span></header>
   {offline&&<p className="mb-4 text-sm text-destructive">Your connection was interrupted. Reconnect to save your answers to your account.</p>}

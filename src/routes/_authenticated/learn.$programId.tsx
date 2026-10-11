@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { queryOptions, useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useSuspenseQuery, useQueryClient, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, FileText, PlayCircle, Lock, Download, CircleCheck, TriangleAlert, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,7 +8,8 @@ import { isFreeCourse, moduleQuizScore, type Assessment } from '@/lib/free-cours
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { AssessmentNotice } from '@/components/academy/assessment-notice';
 import { AssessmentPanel } from '@/components/academy/assessment';
-import { academyHead } from '@/lib/academy-queries';
+import { academyHead, accountQuery } from '@/lib/academy-queries';
+import { retryReady } from '@/lib/assessment-rules';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 
 const courseQuery = (programId: string) => queryOptions({ queryKey: ['course-lessons', programId], queryFn: () => getCourseLessons({ data: { programId } }) });
@@ -28,8 +29,9 @@ function Learn() {
   async function begin(quizId:string){setBusy(true);setMessage('');try{setAssessment(await startAssessment({data:{quizId}}));}catch(e){setMessage(e instanceof Error?e.message:'Unable to open assessment.');}finally{setBusy(false);}}
   async function done(lessonId:string){setBusy(true);try{await completeLesson({data:{lessonId}});await qc.invalidateQueries({queryKey:['course-lessons',programId]});await qc.invalidateQueries({queryKey:['academy-account']});}catch(e){setMessage(e instanceof Error?e.message:'Unable to record progress.');}finally{setBusy(false);}}
   const free=!!data&&isFreeCourse(data.program.fee_ngn,data.program.catalog_section);
-  useEffect(()=>{if(data&&!free&&!data.locked&&!noticeDismissed)setNotice(data.quizzes.find(q=>q.kind==='final')?.id??'not-ready');},[data,free,noticeDismissed]);
-  const back = <Button asChild variant="ghost"><Link to="/dashboard" search={{ view: 'my' }}><ArrowLeft />My Academy</Link></Button>;
+  const {data:account}=useQuery(accountQuery);const lastAttempt=account?.attempts.find(a=>a.program_id===programId);const examClosed=!!lastAttempt&&!retryReady(lastAttempt);
+  useEffect(()=>{if(data&&account&&!examClosed&&!free&&!data.locked&&!noticeDismissed)setNotice(data.quizzes.find(q=>q.kind==='final')?.id??'not-ready');},[data,account,examClosed,free,noticeDismissed]);
+  const back = <Button asChild variant="ghost"><Link to="/dashboard" search={{}}><ArrowLeft />My Academy</Link></Button>;
   if (!data) return <main className="site-width py-16">{back}<p className="mt-6">This course isn’t available.</p></main>;
   return <main className="site-width py-12">
     {back}
@@ -37,7 +39,7 @@ function Learn() {
     <h1 className="mt-3 text-3xl font-bold sm:text-4xl">{data.program.title}</h1>
     <p className="mt-4 max-w-2xl text-muted-foreground">{data.program.description}</p>
     {data.locked ? <div className="mt-10 border bg-card p-8 text-center"><Lock className="mx-auto text-primary" /><p className="mt-4 font-semibold">Complete payment to unlock this course.</p></div>
-      : !free ? <section className="mt-10 border-t py-8"><h2 className="text-2xl">Assessment</h2>{assessment ? <AssessmentPanel key={assessment.session_id} assessment={assessment} proctored onDone={()=>{void qc.invalidateQueries({queryKey:['course-lessons',programId]});void qc.invalidateQueries({queryKey:['academy-account']});}}/> : <Button className="mt-5" onClick={()=>setNotice(data.quizzes.find(q=>q.kind==='final')?.id??'not-ready')}>Take assessment</Button>}</section>
+      : !free ? <section className="mt-10 border-t py-8"><h2 className="text-2xl">Assessment</h2>{assessment ? <AssessmentPanel key={assessment.session_id} assessment={assessment} proctored onDone={()=>{void qc.invalidateQueries({queryKey:['course-lessons',programId]});void qc.invalidateQueries({queryKey:['academy-account']});}}/> : examClosed ? <Button asChild variant="outline" className="mt-5"><Link to="/dashboard" search={{view:'certificates'}}>View result</Link></Button> : <Button className="mt-5" onClick={()=>setNotice(data.quizzes.find(q=>q.kind==='final')?.id??'not-ready')}>Take assessment</Button>}</section>
       : data.modules.length === 0 && data.quizzes.length === 0 ? <p className="mt-10 border bg-card p-8 text-center text-muted-foreground">Lessons for this course will appear here soon.</p>
       : <CourseStepper data={data} free={free} busy={busy} assessment={assessment} onDone={done} onBegin={begin} onNotice={setNotice} onAssessmentDone={()=>{void qc.invalidateQueries({queryKey:['course-lessons',programId]});void qc.invalidateQueries({queryKey:['academy-account']});}} onModuleComplete={()=>setAssessment(null)}/>}
     <Dialog open={!!notice} onOpenChange={o=>{if(!o){setNoticeDismissed(true);setNotice(null);}}}><DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-2xl"><DialogTitle className="text-destructive">Before You Begin</DialogTitle><DialogDescription>Assessment rules and conditions</DialogDescription><AssessmentNotice/><div className="mt-2 flex flex-wrap gap-3"><Button onClick={()=>{const id=notice;setNoticeDismissed(true);setNotice(null);if(id==='not-ready'){setMessage('This assessment is not ready yet. Your enrollment remains in My Learning.');}else if(id)void begin(id);}}>Take Assessment</Button><Button variant="outline" onClick={()=>{setNoticeDismissed(true);setNotice(null);}}>No, Not Yet Ready</Button></div></DialogContent></Dialog>

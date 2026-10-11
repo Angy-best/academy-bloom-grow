@@ -447,6 +447,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          country: string | null
           created_at: string
           email: string
           first_name: string
@@ -455,6 +456,7 @@ export type Database = {
           phone: string | null
         }
         Insert: {
+          country?: string | null
           created_at?: string
           email: string
           first_name: string
@@ -463,6 +465,7 @@ export type Database = {
           phone?: string | null
         }
         Update: {
+          country?: string | null
           created_at?: string
           email?: string
           first_name?: string
@@ -702,6 +705,10 @@ export type Database = {
     }
     Functions: {
       academy_attempt_history: { Args: never; Returns: Json }
+      admin_set_attempt_score: {
+        Args: { new_score: number; target_attempt: string }
+        Returns: undefined
+      }
       claim_curriculum_job: {
         Args: { target_program?: string }
         Returns: {

@@ -5,7 +5,9 @@ export const signupSchema = z.object({
   first_name: z.string().trim().min(1, 'First name is required').max(100),
   last_name: z.string().trim().min(1, 'Last name is required').max(100),
   email: z.string().trim().email('Enter a valid email address').max(255),
-  phone: phoneSchema,
+  country: z.string().trim().min(1, 'Choose your country').max(80),
+  dial_code: z.string().regex(/^\+\d{1,4}$/, 'Choose a country code'),
+  phone: z.string().trim().min(5, 'Phone number is required').max(20).regex(/^[\d\s().-]+$/, 'Enter a valid phone number'),
   password: z.string().min(8, 'Use at least 8 characters').max(128),
   confirm_password: z.string(),
 }).refine(v => v.password === v.confirm_password, { message: 'Passwords do not match', path: ['confirm_password'] });

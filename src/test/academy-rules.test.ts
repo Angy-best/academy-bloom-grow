@@ -2,9 +2,11 @@ import { describe,it,expect } from 'vitest';
 import { signupSchema, certificateId, passwordSchema } from '@/lib/academy-schemas';
 import { defaultDashboardView } from '@/lib/dashboard-view';
 import { isRecordedAssessment } from '@/lib/free-course-rules';
-const valid={first_name:'Jane',last_name:'Smith',email:'jane@example.com',phone:'',password:'Password123',confirm_password:'Password123'};
+const valid={first_name:'Jane',last_name:'Smith',email:'jane@example.com',country:'Nigeria',dial_code:'+234',phone:'8012345678',password:'Password123',confirm_password:'Password123'};
 describe('Academy rules',()=>{
- it('allows signup without a phone number',()=>expect(signupSchema.safeParse(valid).success).toBe(true));
+ it('accepts signup with country and phone',()=>expect(signupSchema.safeParse(valid).success).toBe(true));
+ it('requires a phone number',()=>expect(signupSchema.safeParse({...valid,phone:''}).success).toBe(false));
+ it('requires a country',()=>expect(signupSchema.safeParse({...valid,country:''}).success).toBe(false));
  it('requires a first name',()=>expect(signupSchema.safeParse({...valid,first_name:''}).success).toBe(false));
  it('requires a last name',()=>expect(signupSchema.safeParse({...valid,last_name:''}).success).toBe(false));
  it('requires matching password confirmation',()=>expect(signupSchema.safeParse({...valid,confirm_password:'Different123'}).success).toBe(false));

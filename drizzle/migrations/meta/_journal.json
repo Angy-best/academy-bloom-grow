@@ -127,6 +127,13 @@
       "when": 1791669356503,
       "tag": "0017_free_final_thirty_questions",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1791751893635,
+      "tag": "0018_country_grace_timer_admin_score",
+      "breakpoints": true
     }
   ]
 }

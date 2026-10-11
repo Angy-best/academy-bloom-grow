@@ -134,6 +134,13 @@
       "when": 1791751893635,
       "tag": "0018_country_grace_timer_admin_score",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1791755154430,
+      "tag": "0019_increment_participant_count_on_submit",
+      "breakpoints": true
     }
   ]
 }

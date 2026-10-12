@@ -3,6 +3,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import logo from '@/assets/signal-logo.png.asset.json';
 import { certificateStyle } from '@/lib/free-course-rules';
 import { ProfessionalArtwork } from './professional-certificate';
+import displayFont from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff?url';
+import regularFont from '@fontsource/montserrat/files/montserrat-latin-400-normal.woff?url';
+import semiboldFont from '@fontsource/montserrat/files/montserrat-latin-600-normal.woff?url';
 export type CertificateData = { certificate_id: string; holder_name: string; certification: string; issued_at: string; status: string; image_url: string | null; exam_score?: number | null };
 export function verificationLink(c: CertificateData, origin: string) { return `${origin}/?certificate=${encodeURIComponent(c.certificate_id)}`; }
 function lines(text: string, limit: number) {
@@ -46,7 +49,32 @@ export async function downloadCertificate(c: CertificateData) {
  const logoUrl = await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Unable to load logo.'));void response.blob().then(blob=>reader.readAsDataURL(blob)).catch(reject);});
  let svg = renderToStaticMarkup(<CertificateArtwork certificate={c} origin={window.location.origin} logoUrl={logoUrl} />);
  const root = getComputedStyle(document.documentElement);
- for (const token of ['ink','canvas','gold','light','text','rule','badge','professional-canvas']) svg = svg.replaceAll(`var(--certificate-${token})`, root.getPropertyValue(`--certificate-${token}`).trim());
+ for (const token of ['ink','canvas','gold','light','text','rule','badge','professional-canvas','wave','wave-end']) svg = svg.replaceAll(`var(--certificate-${token})`, root.getPropertyValue(`--certificate-${token}`).trim());
+ if (certificateStyle(c.certificate_id) === 'professional') {
+  await document.fonts.ready;
+  const { parse } = await import('opentype.js');
+  const fonts = await Promise.all([displayFont,regularFont,semiboldFont].map(async url => {
+   const response = await fetch(url); if (!response.ok) throw new Error('Unable to load certificate fonts.');
+   return parse(await response.arrayBuffer());
+  }));
+  const doc = new DOMParser().parseFromString(svg,'image/svg+xml');
+  function inherited(node:Element, attribute:string):string { return node.getAttribute(attribute) ?? (node.parentElement ? inherited(node.parentElement,attribute) : ''); }
+  for (const text of doc.querySelectorAll('text')) {
+   const family = inherited(text,'font-family');
+   const font = fonts[family.includes('display') ? 0 : inherited(text,'font-weight') === '600' ? 2 : 1];
+   if (!font) throw new Error('Unable to load certificate lettering.');
+   const label = text.textContent ?? '', size = Number(text.getAttribute('font-size'));
+   const glyphs = Array.from(label,character => font.charToGlyph(character));
+   const scale = size/font.unitsPerEm;
+   const width = glyphs.reduce((sum,glyph) => sum+(glyph.advanceWidth ?? 0)*scale,0);
+   let x = Number(text.getAttribute('x')) - (inherited(text,'text-anchor') === 'middle' ? width/2 : 0);
+   const path = doc.createElementNS('http://www.w3.org/2000/svg','path');
+   path.setAttribute('d',glyphs.map(glyph => { const data = glyph.getPath(x,Number(text.getAttribute('y')),size).toPathData(3); x+=(glyph.advanceWidth ?? 0)*scale; return data; }).join(' '));
+   if (text.hasAttribute('fill')) path.setAttribute('fill',text.getAttribute('fill') ?? '');
+   text.replaceWith(path);
+  }
+  svg = new XMLSerializer().serializeToString(doc);
+ }
  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
  try {
   const image = new Image(); image.src = url; await image.decode();

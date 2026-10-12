@@ -1,6 +1,7 @@
 # Academy roadmap
 - [x] Refine paid/featured certificate borders and typography, including CHTP; update both result messages; CHTP preview and PNG export visually checked.
-- [ ] Add genuine Academy signatures to professional certificates — waiting for supplied signature images.
+- [x] Refine professional certificate typography, balanced composition and spacing without signatures; signed-in CHTP preview and PNG visually verified.
+- [x] Distinguish invalid verification code formats from correctly formatted missing certificates using requested messages; both messages and issued certificate lookup browser-verified; validation tests passed.
 - [x] Replace logo across site/footer/certificates and remove Terms and Conditions apply.
 - [x] Add red assessment notice and featured post-submission benefits notice.
 - [x] Add durable answer autosave, interruption resume, countdown and numbered question navigation with confirmed submission.

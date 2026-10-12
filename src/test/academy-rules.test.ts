@@ -15,6 +15,9 @@ describe('Academy rules',()=>{
  it('accepts a 28 digit free certificate identifier without number conversion',()=>expect(certificateId('7391846205837164928501746392')).toBe('7391846205837164928501746392'));
  it('normalizes spaces around professional certificate separators',()=>expect(certificateId('SCA-PFA -2026 -00124')).toBe('SCA-PFA-2026-00124'));
  it('extracts certificate IDs from verification links',()=>expect(certificateId('https://academy.example/verify?certificate=SCA-PFA-2026-00124')).toBe('SCA-PFA-2026-00124'));
+ it('rejects malformed codes before certificate lookup',()=>{for(const value of ['AAAAAAAA','SCA-PFA-2026','SCA-PFA-2026-123','12345678','SCA-PFA-2026-00!24','739184620583716492850174639']) expect(()=>certificateId(value)).toThrow();});
+ it('allows a correctly formatted unknown code to reach certificate lookup',()=>expect(certificateId('SCA-PFA-2026-99999')).toBe('SCA-PFA-2026-99999'));
+ it('preserves legacy issued free certificate verification',()=>expect(certificateId('SCA-FREE-2026-AABBCCDDEEFF00112233445566778899')).toBe('SCA-FREE-2026-AABBCCDDEEFF00112233445566778899'));
 });
 describe('Academy assessment records',()=>{
  it('does not record a module quiz result',()=>expect(isRecordedAssessment('module')).toBe(false));

@@ -1,6 +1,9 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "@fontsource/cormorant-garamond/latin-600.css";
+@import "@fontsource/montserrat/latin-400.css";
+@import "@fontsource/montserrat/latin-600.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -191,6 +194,10 @@
  --certificate-rule: oklch(0.86 0.012 280);
  --certificate-badge: oklch(0.43 0.19 25);
  --certificate-professional-canvas: oklch(1 0 0);
+ --certificate-wave: oklch(0.7 0.11 220);
+ --certificate-wave-end: oklch(0.8 0.12 160);
+ --font-certificate-display: 'Cormorant Garamond', Georgia, serif;
+ --font-certificate-sans: 'Montserrat', Arial, sans-serif;
  --header-border: oklch(1 0 0 / 25%);
  --header-muted: oklch(0.85 0.045 285);
  --band-muted: oklch(0.82 0.055 285);

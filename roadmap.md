@@ -1,4 +1,6 @@
 # Academy roadmap
+- [x] Refine certificate logo, one-line Academy name, spacing and continuous perimeter; preview/download checked.
+- [x] Correct paid/featured ID acronyms, current year and shared assessment serial starting at 001112; database assertions passed, corrected CHTP ID and legacy verification link checked.
 - [x] Refine paid/featured certificate borders and typography, including CHTP; update both result messages; CHTP preview and PNG export visually checked.
 - [x] Refine professional certificate typography, balanced composition and spacing without signatures; signed-in CHTP preview and PNG visually verified.
 - [x] Distinguish invalid verification code formats from correctly formatted missing certificates using requested messages; both messages and issued certificate lookup browser-verified; validation tests passed.

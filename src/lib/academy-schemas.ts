@@ -21,5 +21,5 @@ export function certificateId(input: string) {
     id = url.searchParams.get('certificate') ?? url.searchParams.get('id') ?? url.pathname.split('/').filter(Boolean).at(-1) ?? '';
   }
   const normalized = id.replace(/\s*-\s*/g, '-').toUpperCase();
-  return z.string().max(100).regex(/^(?:\d{28}|SCA-[A-Z0-9]+-\d{4}-\d{5}|SCA-FREE-\d{4}-[A-F0-9]{32})$/, 'Invalid Code Format').parse(normalized);
+  return z.string().max(100).regex(/^(?:\d{28}|SCA-[A-Z0-9]+-\d{4}-\d{5,}|SCA-FREE-\d{4}-[A-F0-9]{32})$/, 'Invalid Code Format').parse(normalized);
 }

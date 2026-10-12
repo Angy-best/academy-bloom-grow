@@ -148,6 +148,13 @@
       "when": 1791846682061,
       "tag": "0020_professional_certificate_acronyms_and_attempt_serials",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1791846799712,
+      "tag": "0021_verify_professional_numbering_rules",
+      "breakpoints": true
     }
   ]
 }

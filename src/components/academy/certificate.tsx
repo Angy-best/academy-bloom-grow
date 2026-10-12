@@ -57,7 +57,7 @@ export async function downloadCertificate(c: CertificateData) {
    const data = await new Promise<string>((resolve,reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(new Error('Unable to load certificate fonts.')); void response.blob().then(blob => reader.readAsDataURL(blob)).catch(reject); });
    return `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};src:url('${data}') format('woff2');}`;
   }));
-  for (const token of ['display','sans']) svg = svg.replaceAll(`var(--font-certificate-${token})`,root.getPropertyValue(`--font-certificate-${token}`).trim());
+  for (const token of ['display','sans']) svg = svg.replaceAll(`var(--font-certificate-${token})`,root.getPropertyValue(`--font-certificate-${token}`).trim().replaceAll('"','&quot;'));
   svg = svg.replace('<defs>', `<defs><style>${fonts.join('')}</style>`);
  }
  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));

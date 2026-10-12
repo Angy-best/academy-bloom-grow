@@ -3,6 +3,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import logo from '@/assets/signal-logo.png.asset.json';
 import { certificateStyle } from '@/lib/free-course-rules';
 import { ProfessionalArtwork } from './professional-certificate';
+import displayFont from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2?url';
+import regularFont from '@fontsource/montserrat/files/montserrat-latin-400-normal.woff2?url';
+import semiboldFont from '@fontsource/montserrat/files/montserrat-latin-600-normal.woff2?url';
 export type CertificateData = { certificate_id: string; holder_name: string; certification: string; issued_at: string; status: string; image_url: string | null; exam_score?: number | null };
 export function verificationLink(c: CertificateData, origin: string) { return `${origin}/?certificate=${encodeURIComponent(c.certificate_id)}`; }
 function lines(text: string, limit: number) {
@@ -46,7 +49,17 @@ export async function downloadCertificate(c: CertificateData) {
  const logoUrl = await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Unable to load logo.'));void response.blob().then(blob=>reader.readAsDataURL(blob)).catch(reject);});
  let svg = renderToStaticMarkup(<CertificateArtwork certificate={c} origin={window.location.origin} logoUrl={logoUrl} />);
  const root = getComputedStyle(document.documentElement);
- for (const token of ['ink','canvas','gold','light','text','rule','badge','professional-canvas']) svg = svg.replaceAll(`var(--certificate-${token})`, root.getPropertyValue(`--certificate-${token}`).trim());
+ for (const token of ['ink','canvas','gold','light','text','rule','badge','professional-canvas','wave','wave-end']) svg = svg.replaceAll(`var(--certificate-${token})`, root.getPropertyValue(`--certificate-${token}`).trim());
+ if (certificateStyle(c.certificate_id) === 'professional') {
+  await document.fonts.ready;
+  const fonts = await Promise.all([[displayFont,'Cormorant Garamond',600],[regularFont,'Montserrat',400],[semiboldFont,'Montserrat',600]].map(async ([url,family,weight]) => {
+   const response = await fetch(String(url)); if (!response.ok) throw new Error('Unable to load certificate fonts.');
+   const data = await new Promise<string>((resolve,reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(new Error('Unable to load certificate fonts.')); void response.blob().then(blob => reader.readAsDataURL(blob)).catch(reject); });
+   return `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};src:url('${data}') format('woff2');}`;
+  }));
+  for (const token of ['display','sans']) svg = svg.replaceAll(`var(--font-certificate-${token})`,root.getPropertyValue(`--font-certificate-${token}`).trim());
+  svg = svg.replace('<defs>', `<defs><style>${fonts.join('')}</style>`);
+ }
  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
  try {
   const image = new Image(); image.src = url; await image.decode();

@@ -141,6 +141,13 @@
       "when": 1791755154430,
       "tag": "0019_increment_participant_count_on_submit",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1791846682061,
+      "tag": "0020_professional_certificate_acronyms_and_attempt_serials",
+      "breakpoints": true
     }
   ]
 }

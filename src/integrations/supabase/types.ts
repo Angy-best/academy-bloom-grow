@@ -122,6 +122,7 @@ export type Database = {
           id: string
           image_url: string | null
           issued_at: string
+          legacy_certificate_id: string | null
           program_id: string
           status: string
           user_id: string
@@ -135,6 +136,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           issued_at?: string
+          legacy_certificate_id?: string | null
           program_id: string
           status?: string
           user_id: string
@@ -148,6 +150,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           issued_at?: string
+          legacy_certificate_id?: string | null
           program_id?: string
           status?: string
           user_id?: string
@@ -567,6 +570,7 @@ export type Database = {
           id: string
           passed: boolean
           payment_id: string | null
+          professional_serial: number | null
           quiz_id: string
           result_available_at: string
           retry_at: string | null
@@ -580,6 +584,7 @@ export type Database = {
           id?: string
           passed: boolean
           payment_id?: string | null
+          professional_serial?: number | null
           quiz_id: string
           result_available_at?: string
           retry_at?: string | null
@@ -593,6 +598,7 @@ export type Database = {
           id?: string
           passed?: boolean
           payment_id?: string | null
+          professional_serial?: number | null
           quiz_id?: string
           result_available_at?: string
           retry_at?: string | null
@@ -741,6 +747,14 @@ export type Database = {
         Returns: undefined
       }
       new_free_certificate_id: { Args: never; Returns: string }
+      professional_certificate_acronym: {
+        Args: { section: string; title: string }
+        Returns: string
+      }
+      professional_certificate_id_for_attempt: {
+        Args: { target_attempt: string }
+        Returns: string
+      }
       run_academy_curriculum_callback: { Args: never; Returns: undefined }
       save_academy_answers: {
         Args: {

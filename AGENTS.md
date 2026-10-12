@@ -30,3 +30,4 @@
 - Remove enrollment and lesson/module progress atomically while preserving submitted final attempts and certificates, preventing removal/re-enrollment from bypassing retry windows.
 - Exam clock recovery is computed server-side in the start/save functions from clock checkpoints (free: away time never counts; paid/featured: away time counts only beyond a grace window); clients never supply elapsed time.
 - Admins edit unreleased paid/featured scores only through a service-only atomic function that also reconciles retry dates and pending certificates.
+- Reserve the professional serial atomically on every non-free final attempt; both scoring paths derive certificate IDs from that reservation and exact verification retains prior issued IDs as aliases.

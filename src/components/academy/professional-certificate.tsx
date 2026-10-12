@@ -53,17 +53,17 @@ export function ProfessionalArtwork({ certificate: c, logoUrl }: { certificate: 
   <g fontFamily="var(--font-certificate-sans)" textAnchor="middle" fill="var(--certificate-text)">
    <text x="600" y="317" fontSize="17">OF PROFESSIONAL CERTIFICATION</text>
    <text x="600" y="355" fontSize="12">THIS CERTIFICATE IS AWARDED TO</text>
-   {nameRows.map((row,i)=><text key={i} x="600" y={417-(nameRows.length-1)*nameStep/2+i*nameStep} fontFamily="var(--font-certificate-display)" fontWeight="600" fontSize={Math.min(60,nameStep+10,2300/Math.max(row.length,1))} fill="var(--certificate-ink)">{row}</text>)}
-   <line x1="300" y1="466" x2="900" y2="466" stroke="var(--certificate-rule)"/>
+    {nameRows.map((row,i)=><text key={i} x="600" y={432-(nameRows.length-1)*nameStep/2+i*nameStep} fontFamily="var(--font-certificate-display)" fontWeight="600" fontSize={Math.min(56,nameStep+6,2300/Math.max(row.length,1))} fill="var(--certificate-ink)">{row}</text>)}
+    <line x1="300" y1="477" x2="900" y2="477" stroke="var(--certificate-rule)"/>
    <text x="600" y="505" fontSize="13">For successfully completing the requirements and demonstrating</text>
    <text x="600" y="531" fontSize="13">the professional competencies necessary to earn the</text>
-   {titleRows.map((row,i)=><text key={i} x="600" y={587-(titleRows.length-1)*titleStep/2+i*titleStep} fontFamily="var(--font-certificate-display)" fontSize={Math.min(35,titleStep,2100/Math.max(row.length,1))} fontWeight="600" fill="var(--certificate-ink)">{row}</text>)}
-   <text x="600" y="641" fontSize="12">Issued by Signal Connect Africa Academy</text>
-   <line x1="210" y1="663" x2="990" y2="663" stroke="var(--certificate-rule)"/>
-   <text x="365" y="691" fontSize="10">DATE ISSUED</text>
-   <text x="365" y="718" fontSize="16" fontWeight="600" fill="var(--certificate-ink)">{date}</text>
-   <text x="825" y="691" fontSize="10">CERTIFICATE ID</text>
-   <text x="825" y="718" fontSize={Math.min(15,360/Math.max(c.certificate_id.length,1)*1.65)} fontWeight="600" fill="var(--certificate-ink)">{c.certificate_id}</text>
+    {titleRows.map((row,i)=><text key={i} x="600" y={600-(titleRows.length-1)*titleStep/2+i*titleStep} fontFamily="var(--font-certificate-display)" fontSize={Math.min(30,titleStep,2100/Math.max(row.length,1))} fontWeight="600" fill="var(--certificate-ink)">{row}</text>)}
+    <text x="600" y="653" fontSize="12">Issued by Signal Connect Africa Academy</text>
+    <line x1="210" y1="677" x2="990" y2="677" stroke="var(--certificate-rule)"/>
+    <text x="365" y="704" fontSize="10">DATE ISSUED</text>
+    <text x="365" y="733" fontSize="16" fontWeight="600" fill="var(--certificate-ink)">{date}</text>
+    <text x="825" y="704" fontSize="10">CERTIFICATE ID</text>
+    <text x="825" y="733" fontSize={Math.min(15,360/Math.max(c.certificate_id.length,1)*1.65)} fontWeight="600" fill="var(--certificate-ink)">{c.certificate_id}</text>
    <text x="600" y="756" fontSize="9">Verify this credential using its unique Certificate ID at Signal Connect Africa Academy.</text>
   </g>
  </svg>;

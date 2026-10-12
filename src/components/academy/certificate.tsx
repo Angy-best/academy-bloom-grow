@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import logo from '@/assets/certificate-logo.png.asset.json';
+import logo from '@/assets/certificate-logo-cropped.png.asset.json';
 import { certificateStyle } from '@/lib/free-course-rules';
 import { ProfessionalArtwork } from './professional-certificate';
 import displayFont from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff?url';

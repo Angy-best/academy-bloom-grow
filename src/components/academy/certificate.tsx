@@ -64,9 +64,12 @@ export async function downloadCertificate(c: CertificateData) {
    const font = fonts[family.includes('display') ? 0 : inherited(text,'font-weight') === '600' ? 2 : 1];
    if (!font) throw new Error('Unable to load certificate lettering.');
    const label = text.textContent ?? '', size = Number(text.getAttribute('font-size'));
-   const x = Number(text.getAttribute('x')) - (inherited(text,'text-anchor') === 'middle' ? font.getAdvanceWidth(label,size,{kerning:false})/2 : 0);
+   const glyphs = Array.from(label,character => font.charToGlyph(character));
+   const scale = size/font.unitsPerEm;
+   const width = glyphs.reduce((sum,glyph) => sum+(glyph.advanceWidth ?? 0)*scale,0);
+   let x = Number(text.getAttribute('x')) - (inherited(text,'text-anchor') === 'middle' ? width/2 : 0);
    const path = doc.createElementNS('http://www.w3.org/2000/svg','path');
-   path.setAttribute('d',font.getPath(label,x,Number(text.getAttribute('y')),size,{kerning:false}).toPathData(3));
+   path.setAttribute('d',glyphs.map(glyph => { const data = glyph.getPath(x,Number(text.getAttribute('y')),size).toPathData(3); x+=(glyph.advanceWidth ?? 0)*scale; return data; }).join(' '));
    if (text.hasAttribute('fill')) path.setAttribute('fill',text.getAttribute('fill') ?? '');
    text.replaceWith(path);
   }

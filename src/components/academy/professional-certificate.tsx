@@ -28,6 +28,7 @@ export function ProfessionalArtwork({ certificate: c, logoUrl }: { certificate: 
   <rect x="10" y="10" width="1180" height="820" fill="none" stroke="var(--certificate-ink)" strokeWidth="10"/>
   <rect x="23" y="23" width="1154" height="794" fill="none" stroke="var(--certificate-gold)" strokeWidth="1.5"/>
   <g fill="none" stroke="var(--certificate-ink)" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M60 39H42Q29 39 29 60 M1140 39H1158Q1171 39 1171 60 M1171 780Q1171 801 1158 801H1140 M60 801H42Q29 801 29 780"/>
    {Array.from({length:15},(_,i)=><g key={`horizontal-${i}`}><use href={`#${id}-scroll`} transform={`translate(${60+i*72} 29)`}/><use href={`#${id}-scroll`} transform={`translate(${1140-i*72} 811) rotate(180)`}/></g>)}
    {Array.from({length:10},(_,i)=><g key={`vertical-${i}`}><use href={`#${id}-scroll`} transform={`translate(29 ${780-i*72}) rotate(-90)`}/><use href={`#${id}-scroll`} transform={`translate(1171 ${60+i*72}) rotate(90)`}/></g>)}
   </g>

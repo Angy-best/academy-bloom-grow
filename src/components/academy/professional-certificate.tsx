@@ -45,7 +45,7 @@ export function ProfessionalArtwork({ certificate: c, logoUrl }: { certificate: 
   <circle cx="176" cy="170" r="66" fill="none" stroke="var(--certificate-gold)" strokeWidth="3"/>
   <circle cx="176" cy="170" r="59" fill="none" stroke="var(--certificate-gold)" strokeWidth="1"/>
   <g textAnchor="middle" fontFamily="var(--font-certificate-sans)" fill="var(--certificate-gold)" fontWeight="600"><text x="176" y="167" fontSize="28">SCA</text><text x="176" y="191" fontSize="12">CERTIFIED</text></g>
-  <image href={logoUrl} x="552" y="88" width="96" height="96"/>
+   <image href={logoUrl} x="560" y="85" width="80" height="80"/>
    <text x="600" y="201" textAnchor="middle" fontFamily="var(--font-certificate-sans)" fill="var(--certificate-ink)" fontSize="22" fontWeight="600">SIGNAL CONNECT AFRICA ACADEMY</text>
    <path d="M315 234H377V293H315L335 263Z M885 234H823V293H885L865 263Z" fill="var(--certificate-ink)"/>
   <path d="M360 279L377 293V279 M840 279L823 293V279" fill="var(--certificate-text)"/>

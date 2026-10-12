@@ -4,6 +4,10 @@ import { defaultDashboardView } from '@/lib/dashboard-view';
 import { isRecordedAssessment } from '@/lib/free-course-rules';
 const valid={first_name:'Jane',last_name:'Smith',email:'jane@example.com',country:'Nigeria',dial_code:'+234',phone:'8012345678',password:'Password123',confirm_password:'Password123'};
 describe('Academy rules',()=>{
+ it('accepts the six-digit CHTP starting serial',()=>expect(certificateId('SCA-CHTP-2026-001112')).toBe('SCA-CHTP-2026-001112'));
+ it('accepts the next shared serial for CTSPS in the next year',()=>expect(certificateId('SCA-CTSPS-2027-001113')).toBe('SCA-CTSPS-2027-001113'));
+ it('accepts serial growth beyond six digits',()=>expect(certificateId('SCA-CFPA-2027-1000000')).toBe('SCA-CFPA-2027-1000000'));
+
  it('accepts signup with country and phone',()=>expect(signupSchema.safeParse(valid).success).toBe(true));
  it('requires a phone number',()=>expect(signupSchema.safeParse({...valid,phone:''}).success).toBe(false));
  it('requires a country',()=>expect(signupSchema.safeParse({...valid,country:''}).success).toBe(false));

@@ -10,6 +10,7 @@ import { AssessmentNotice } from '@/components/academy/assessment-notice';
 import { AssessmentPanel } from '@/components/academy/assessment';
 import { academyHead, accountQuery } from '@/lib/academy-queries';
 import { retryReady } from '@/lib/assessment-rules';
+import { contentLabel } from '@/lib/content-labels';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 
 const courseQuery = (programId: string) => queryOptions({ queryKey: ['course-lessons', programId], queryFn: () => getCourseLessons({ data: { programId } }) });
@@ -67,10 +68,10 @@ function CourseStepper({ data, free, busy, assessment, onDone, onBegin, onNotice
   const moveTo = (position: number) => { if (assessment?.kind === 'module') onModuleComplete(); setIdx(position); };
   const next = () => moveTo(Math.min(idx + 1, steps.length));
   const contents = <ol className="space-y-5 border-l">{data.modules.map((m, i) => <li key={m.id} className="pl-4">
-    <p className="text-sm font-semibold">Module {i + 1}: {m.title}</p>
+    <p className="text-sm font-semibold">Module {i + 1}: {contentLabel(m.title)}</p>
     <ul className="mt-2 space-y-1">{steps.map((s, k) => ({ s, k })).filter(({ s }) => s.module === i).map(({ s, k }) => {
       const open = k <= firstOpen;
-      return <li key={s.key}><Button variant="ghost" disabled={!open} onClick={() => { moveTo(k); setContentsOpen(false); }} className={`h-auto w-full justify-start gap-2 px-0 py-1 text-left text-sm disabled:cursor-not-allowed disabled:opacity-50 ${k === idx && !showFinal ? 'font-semibold text-primary' : s.done ? 'text-success' : ''}`}>{s.done ? <CircleCheck size={15} className="shrink-0 text-success" /> : <span className="inline-block size-[15px] shrink-0 rounded-full border" />}<span className="shrink-0">{s.label}</span><span className="truncate">{s.kind === 'quiz' ? 'Module quiz' : s.lesson?.title}</span></Button></li>;
+      return <li key={s.key}><Button variant="ghost" disabled={!open} onClick={() => { moveTo(k); setContentsOpen(false); }} className={`h-auto w-full justify-start gap-2 px-0 py-1 text-left text-sm disabled:cursor-not-allowed disabled:opacity-50 ${k === idx && !showFinal ? 'font-semibold text-primary' : s.done ? 'text-success' : ''}`}>{s.done ? <CircleCheck size={15} className="shrink-0 text-success" /> : <span className="inline-block size-[15px] shrink-0 rounded-full border" />}<span className="shrink-0">{s.label}</span><span className="truncate">{s.kind === 'quiz' ? 'Module quiz' : contentLabel(s.lesson?.title ?? '')}</span></Button></li>;
     })}</ul></li>)}
     <li className="pl-4"><Button variant="ghost" disabled={!finalReady} onClick={() => { moveTo(steps.length); setContentsOpen(false); }} className={`h-auto justify-start gap-2 px-0 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${showFinal ? 'text-primary' : ''}`}>{finalReady ? <CircleCheck size={15} className="text-success" /> : <Lock size={15} />}Final Examination</Button></li>
   </ol>;
@@ -79,10 +80,10 @@ function CourseStepper({ data, free, busy, assessment, onDone, onBegin, onNotice
     <div className="mt-6 min-w-0">
     <div className="min-w-0">
       {step && !showFinal && <section className="border-t pt-6">
-        <p className="eyebrow">Module {step.module + 1} · {step.moduleTitle}</p>
+        <p className="eyebrow">Module {step.module + 1} · {contentLabel(step.moduleTitle)}</p>
         {step.intro && <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{step.intro}</p>}
         {step.kind === 'lesson' && step.lesson && <>
-          <h2 className="mt-5 flex items-center gap-2 text-xl font-bold">{step.lesson.content_type === 'video' ? <PlayCircle size={20} className="text-primary" /> : <FileText size={20} className="text-primary" />}{step.label} {step.lesson.title}</h2>
+          <h2 className="mt-5 flex items-center gap-2 text-xl font-bold">{step.lesson.content_type === 'video' ? <PlayCircle size={20} className="text-primary" /> : <FileText size={20} className="text-primary" />}{step.label} {contentLabel(step.lesson.title)}</h2>
           {step.lesson.body && <p className="mt-4 whitespace-pre-line text-sm leading-relaxed">{step.lesson.body}</p>}
           {step.lesson.url && step.lesson.content_type === 'video' && <video controls preload="metadata" src={step.lesson.url} className="mt-4 w-full max-w-3xl bg-muted" />}
           {step.lesson.url && step.lesson.content_type === 'pdf' && <iframe title={step.lesson.title} src={step.lesson.url} className="mt-4 h-[70vh] w-full border" />}

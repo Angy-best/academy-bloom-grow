@@ -4,18 +4,19 @@ import { Button } from '@/components/ui/button';
 import { certificatePng, verificationLink, type CertificateData } from './certificate';
 import { badgePng } from './badge';
 import { saveCredential } from './credential-export';
+import type { BadgeKind } from '@/lib/credential-rules';
 
-export function CredentialActions({ certificate: c, kind = 'certificate', compact = false }: { certificate: CertificateData; kind?: 'certificate' | 'badge'; compact?: boolean }) {
+export function CredentialActions({ certificate: c, kind = 'certificate', compact = false, badgeKind = 'expert' }: { certificate: CertificateData; kind?: 'certificate' | 'badge'; compact?: boolean; badgeKind?: BadgeKind }) {
  const [file, setFile] = useState<File | null>(null);
  const [message, setMessage] = useState('');
  const [retry, setRetry] = useState(0);
  useEffect(() => {
   let active = true; setFile(null); setMessage('');
-  const create = kind === 'badge' ? badgePng : certificatePng;
+  const create = kind === 'badge' ? (certificate: CertificateData) => badgePng(certificate, badgeKind) : certificatePng;
   void create(c).then(blob => { if (active) setFile(new File([blob], `${c.certificate_id}${kind === 'badge' ? '-badge' : ''}.png`, { type: 'image/png' })); })
    .catch(() => { if (active) setMessage('Unable to prepare your image. Please try again.'); });
   return () => { active = false; };
- }, [c, kind, retry]);
+ }, [c, kind, badgeKind, retry]);
  function share() {
   if (!file) return;
   const url = verificationLink(c, window.location.origin);

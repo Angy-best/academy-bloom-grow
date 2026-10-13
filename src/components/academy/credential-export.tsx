@@ -32,7 +32,7 @@ export async function credentialPng(artwork: (logoUrl: string) => ReactElement, 
  const [logoUrl, fonts] = await Promise.all([embeddedLogo(), lettering()]);
  let svg = renderToStaticMarkup(artwork(logoUrl));
  const root = getComputedStyle(document.documentElement);
- for (const token of ['ink','canvas','gold','light','text','rule','badge','professional-canvas','wave','wave-end']) {
+ for (const token of ['ink','canvas','gold','light','text','rule','badge','professional-canvas','wave','wave-end','honour','honour-highlight','honour-edge']) {
   svg = svg.replaceAll(`var(--certificate-${token})`, root.getPropertyValue(`--certificate-${token}`).trim());
  }
  const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');

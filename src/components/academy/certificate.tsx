@@ -11,28 +11,39 @@ function lines(text: string, limit: number) {
 }
 function CertificateArtwork({ certificate: c, logoUrl = logo.url }: { certificate: CertificateData; logoUrl?: string }) {
  if (certificateStyle(c.certificate_id) === 'professional') return <ProfessionalArtwork certificate={c} logoUrl={logoUrl}/>;
- const titleLines = lines(c.certification, 52);
- const nameSize = Math.min(60, 1750 / Math.max(c.holder_name.length, 1));
+ const titleLines = lines(c.certification, 48);
+ const nameSize = Math.min(44, 1350 / Math.max(c.holder_name.length, 1));
  const date = new Date(c.issued_at + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
  return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" role="img" aria-label={`${c.certification} certificate awarded to ${c.holder_name}`} className="certificate-artwork">
   <rect width="1200" height="840" fill="var(--certificate-canvas)"/>
-  <rect x="16" y="16" width="1168" height="808" fill="none" stroke="var(--certificate-ink)" strokeWidth="10"/>
-  <rect x="35" y="35" width="1130" height="770" fill="none" stroke="var(--certificate-gold)" strokeWidth="2"/>
-  <path d="M35 190H1165" stroke="var(--certificate-gold)" strokeWidth="3"/>
-  <image href={logoUrl} x="551" y="56" width="98" height="78"/>
-  <g textAnchor="middle" fontFamily="var(--font-certificate-sans)" fill="var(--certificate-text)">
-   <text x="600" y="167" fontSize="24" fontWeight="600" fill="var(--certificate-ink)">SIGNAL CONNECT AFRICA ACADEMY</text>
-   <text x="600" y="252" fontFamily="var(--font-certificate-display)" fontWeight="600" fontSize="48" fill="var(--certificate-ink)">Certificate of Completion</text>
-   <text x="600" y="295" fontSize="14">THIS CERTIFIES THAT</text>
-   <text x="600" y="372" fontFamily="var(--font-certificate-display)" fontSize={nameSize} fontWeight="600" fill="var(--certificate-ink)">{c.holder_name}</text>
-   <line x1="240" y1="401" x2="960" y2="401" stroke="var(--certificate-rule)"/>
-   <text x="600" y="442" fontSize="15">has successfully completed the course and passed the final examination in</text>
-   {titleLines.map((line, i) => <text key={i} x="600" y={507 + i * Math.min(38, 90 / titleLines.length)} fontSize={Math.min(33, 1800 / Math.max(line.length, 1), 90 / titleLines.length)} fontFamily="var(--font-certificate-display)" fontWeight="600" fill="var(--certificate-ink)">{line}</text>)}
-   <line x1="96" y1="608" x2="1104" y2="608" stroke="var(--certificate-rule)"/>
-   <text x="252" y="645" fontSize="11">DATE ISSUED</text><text x="252" y="676" fontSize="17" fontWeight="600">{date}</text>
-   <text x="600" y="645" fontSize="11">FINAL EXAMINATION SCORE</text><text x="600" y="676" fontSize="19" fontWeight="600">{c.exam_score == null ? '—' : `${c.exam_score}%`}</text>
-   <text x="948" y="645" fontSize="11">ISSUING AUTHORITY</text><text x="948" y="676" fontSize="17" fontWeight="600">Signal Connect Africa</text>
-   <text x="600" y="733" fontSize="11">CERTIFICATE ID</text><text x="600" y="764" fontSize="16" fontWeight="600">{c.certificate_id}</text>
+  <rect x="14" y="14" width="1172" height="812" fill="none" stroke="var(--certificate-ink)" strokeWidth="18"/>
+  <rect x="23" y="23" width="1154" height="207" fill="var(--certificate-ink)"/>
+  <path d="M23 230H1177" stroke="var(--certificate-gold)" strokeWidth="5"/>
+  <image href={logoUrl} x="88" y="82" width="94" height="88"/>
+  <g fontFamily="var(--font-certificate-sans)" fill="var(--certificate-text)">
+   <text x="207" y="123" fontSize="26" fontWeight="600" fill="var(--certificate-light)">SIGNAL CONNECT AFRICA</text>
+   <text x="207" y="159" fontSize="20" fill="var(--certificate-gold)">ACADEMY</text>
+   <circle cx="972" cy="229" r="100" fill="var(--certificate-canvas)" stroke="var(--certificate-ink)" strokeWidth="2"/>
+   <circle cx="972" cy="229" r="88" fill="none" stroke="var(--certificate-ink)"/>
+   <g textAnchor="middle" fill="var(--certificate-ink)">
+    <text x="972" y="193" fontSize="13" fontWeight="600">SCA ACADEMY</text>
+    <path d="M945 222L965 242L1000 207" fill="none" stroke="var(--certificate-ink)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"/>
+    <text x="972" y="277" fontSize="15" fontWeight="600">CERTIFIED</text>
+   </g>
+   <text x="180" y="346" fontSize={nameSize} fontWeight="700">{c.holder_name}</text>
+   <line x1="180" y1="361" x2="700" y2="361" stroke="var(--certificate-rule)"/>
+   <text x="180" y="388" fontSize="14">Learner</text>
+   <text x="180" y="453" fontSize="16">has completed the course and passed the final examination in</text>
+   {titleLines.map((line, i) => <text key={i} x="180" y={501 + i * Math.min(38, 100 / titleLines.length)} fontSize={Math.min(35, 1450 / Math.max(line.length, 1), 100 / titleLines.length)} fontWeight="700">{line}</text>)}
+   <text x="180" y="619" fontSize="18" fontWeight="600">{date}</text>
+   <text x="465" y="619" fontSize="18" fontWeight="600">{c.certificate_id}</text>
+   <text x="850" y="619" fontSize="18" fontWeight="600">{c.exam_score == null ? '—' : `${c.exam_score}%`}</text>
+   <line x1="180" y1="631" x2="415" y2="631" stroke="var(--certificate-rule)"/>
+   <line x1="465" y1="631" x2="790" y2="631" stroke="var(--certificate-rule)"/>
+   <line x1="850" y1="631" x2="1030" y2="631" stroke="var(--certificate-rule)"/>
+   <text x="180" y="658" fontSize="13">Date issued</text><text x="465" y="658" fontSize="13">Certificate ID</text><text x="850" y="658" fontSize="13">Final exam score</text>
+   <text x="180" y="735" fontSize="21" fontWeight="600">Signal Connect Africa</text>
+   <text x="180" y="764" fontSize="13">Issuing authority · Certificate of Completion</text>
   </g>
  </svg>;
 }

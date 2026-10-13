@@ -189,6 +189,9 @@
  --certificate-canvas: oklch(0.99 0.004 90);
  --certificate-ink: var(--primary);
  --certificate-gold: var(--secondary);
+ --certificate-honour: oklch(0.82 0.15 85);
+ --certificate-honour-highlight: oklch(0.95 0.075 90);
+ --certificate-honour-edge: oklch(0.55 0.11 75);
  --certificate-light: oklch(0.99 0 0);
  --certificate-text: oklch(0.16 0.018 275);
  --certificate-rule: oklch(0.86 0.012 280);

@@ -1,5 +1,5 @@
 # Academy roadmap
-- [ ] Adjust paid badge with bold white EXPERT, separated CERTIFIED/tick, beside certificate at half its display width.
+- [x] Adjust paid badge with bold white EXPERT, separated CERTIFIED/tick, beside certificate at half its display width.
 - [ ] Restore former free certificate design — user must select the prior version through built-in History; do not undo through code.
 - [x] Fix device certificate downloads and native sharing; signed-in free/professional PNG downloads and file sharing handoff verified with live tap activation. Physical phone sharing menu remains device-dependent.
 - [x] Remove repeated numbering throughout learner and admin lesson/quiz/exam displays through shared display normalization; completed-course contents and lesson heading browser-verified.

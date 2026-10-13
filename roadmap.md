@@ -1,4 +1,6 @@
 # Academy roadmap
+- [ ] Restore released featured pass certificates using the paid professional artwork and verify the existing test result.
+- [ ] Add personalized gold SCA Badge of Honour alongside featured certificates only above 90%, with View, Download and Share; test boundaries and device layouts.
 - [x] Enlarge and green the free certificate seal and labels; increase EXPERT lettering and add badge View; signed-in badge/free certificate previews fit the desktop screen without scrolling and PNG downloads verified.
 - [x] Adjust paid badge with bold white EXPERT, separated CERTIFIED/tick, beside certificate at half its display width.
 - [x] Apply the newly supplied reference layout to free certificates with Academy branding, normal details and no signature; earned preview and PNG download verified.

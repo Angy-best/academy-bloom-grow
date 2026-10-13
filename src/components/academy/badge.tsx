@@ -24,7 +24,7 @@ export function BadgeArtwork({ certificate: c, logoUrl = logo.url }: { certifica
   <g textAnchor="middle" fontFamily="var(--font-certificate-sans)">
    <text x="300" y="208" fontSize="17" fontWeight="600" fill="var(--certificate-gold)">SIGNAL CONNECT AFRICA</text>
    {rows.map((row, i) => <text key={i} x="300" y={270 + i * step} fontSize={Math.min(26, step, 650 / Math.max(row.length, 1))} fontWeight="600" fill="var(--certificate-light)">{row}</text>)}
-   <text x="300" y="423" fontSize="38" fontWeight="800" fill="var(--certificate-light)">EXPERT</text>
+   <text x="300" y="423" fontSize="56" fontWeight="800" fill="var(--certificate-light)">EXPERT</text>
    <text x="300" y="465" fontSize="17" fill="var(--certificate-gold)">CERTIFIED</text>
    <path d="M281 506L296 522L327 489" fill="none" stroke="var(--certificate-gold)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
   </g>

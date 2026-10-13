@@ -193,6 +193,7 @@
  --certificate-text: oklch(0.16 0.018 275);
  --certificate-rule: oklch(0.86 0.012 280);
  --certificate-badge: oklch(0.43 0.19 25);
+ --certificate-seal: var(--success);
  --certificate-professional-canvas: oklch(1 0 0);
  --certificate-wave: oklch(0.7 0.11 220);
  --certificate-wave-end: oklch(0.8 0.12 160);
@@ -332,6 +333,8 @@ progress {accent-color:var(--primary);}
 .footer-quiet { color: inherit; text-decoration: none; cursor: text; }
 .footer-quiet:hover, .footer-quiet:focus { color: inherit; text-decoration: none; }
 .credential-badge {display:block;width:100%;height:auto;aspect-ratio:10/11;}
+.credential-view-dialog {width:calc(100% - 2rem);max-width:min(900px,calc((100dvh - 190px) * 10 / 7));max-height:calc(100dvh - 2rem);}
+.badge-view-dialog {max-width:min(420px,calc((100dvh - 190px) * 10 / 11));}
 .certificate-artwork { display:block; width:100%; height:auto; aspect-ratio:10/7; }
 .certificate-reveal { animation: certificate-reveal .6s ease-out both; }
 @keyframes certificate-reveal { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }

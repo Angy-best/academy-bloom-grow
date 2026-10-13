@@ -1,4 +1,5 @@
 # Academy roadmap
+- [x] Enlarge and green the free certificate seal and labels; increase EXPERT lettering and add badge View; signed-in badge/free certificate previews fit the desktop screen without scrolling and PNG downloads verified.
 - [x] Adjust paid badge with bold white EXPERT, separated CERTIFIED/tick, beside certificate at half its display width.
 - [x] Apply the newly supplied reference layout to free certificates with Academy branding, normal details and no signature; earned preview and PNG download verified.
 - [x] Place compact badge download/share controls directly under the badge; mobile placement and badge download verified.

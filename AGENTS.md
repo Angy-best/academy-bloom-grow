@@ -31,3 +31,6 @@
 - Exam clock recovery is computed server-side in the start/save functions from clock checkpoints (free: away time never counts; paid/featured: away time counts only beyond a grace window); clients never supply elapsed time.
 - Admins edit unreleased paid/featured scores only through a service-only atomic function that also reconciles retry dates and pending certificates.
 - Reserve the professional serial atomically on every non-free final attempt; both scoring paths derive certificate IDs from that reservation and exact verification retains prior issued IDs as aliases.
+- Prepare credential PNG files before enabling device actions and invoke native sharing synchronously on a tap; this preserves mobile user activation and shares the actual artwork.
+- Render earned paid-only badges from shared personalized vector artwork, with eligibility derived from the released attempt category; this excludes free and featured awards without extra Cloud reads.
+- Normalize authored numeric/option prefixes only in shared display helpers before adding UI numbering; this prevents learner/admin duplicates without altering saved assessment answers.

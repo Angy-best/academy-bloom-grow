@@ -331,6 +331,7 @@ progress {accent-color:var(--primary);}
 
 .footer-quiet { color: inherit; text-decoration: none; cursor: text; }
 .footer-quiet:hover, .footer-quiet:focus { color: inherit; text-decoration: none; }
+.credential-badge {display:block;width:100%;height:auto;aspect-ratio:10/11;}
 .certificate-artwork { display:block; width:100%; height:auto; aspect-ratio:10/7; }
 .certificate-reveal { animation: certificate-reveal .6s ease-out both; }
 @keyframes certificate-reveal { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }

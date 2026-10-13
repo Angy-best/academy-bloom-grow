@@ -23,13 +23,6 @@ function CertificateArtwork({ certificate: c, logoUrl = logo.url }: { certificat
   <g fontFamily="var(--font-certificate-sans)" fill="var(--certificate-text)">
    <text x="207" y="123" fontSize="26" fontWeight="600" fill="var(--certificate-light)">SIGNAL CONNECT AFRICA</text>
    <text x="207" y="159" fontSize="20" fill="var(--certificate-gold)">ACADEMY</text>
-   <circle cx="972" cy="229" r="112" fill="var(--certificate-canvas)" stroke="var(--certificate-seal)" strokeWidth="5"/>
-   <circle cx="972" cy="229" r="99" fill="none" stroke="var(--certificate-seal)" strokeWidth="2"/>
-   <g textAnchor="middle" fill="var(--certificate-seal)">
-    <text x="972" y="187" fontSize="19" fontWeight="800">SCA ACADEMY</text>
-    <path d="M938 225L964 251L1007 207" fill="none" stroke="var(--certificate-seal)" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round"/>
-    <text x="972" y="291" fontSize="22" fontWeight="800">CERTIFIED</text>
-   </g>
    <text x="180" y="346" fontSize={nameSize} fontWeight="700">{c.holder_name}</text>
    <line x1="180" y1="361" x2="700" y2="361" stroke="var(--certificate-rule)"/>
    <text x="180" y="388" fontSize="14">Learner</text>

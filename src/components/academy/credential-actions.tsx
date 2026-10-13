@@ -5,7 +5,7 @@ import { certificatePng, verificationLink, type CertificateData } from './certif
 import { badgePng } from './badge';
 import { saveCredential } from './credential-export';
 
-export function CredentialActions({ certificate: c, kind = 'certificate' }: { certificate: CertificateData; kind?: 'certificate' | 'badge' }) {
+export function CredentialActions({ certificate: c, kind = 'certificate', compact = false }: { certificate: CertificateData; kind?: 'certificate' | 'badge'; compact?: boolean }) {
  const [file, setFile] = useState<File | null>(null);
  const [message, setMessage] = useState('');
  const [retry, setRetry] = useState(0);
@@ -29,5 +29,5 @@ export function CredentialActions({ certificate: c, kind = 'certificate' }: { ce
    void navigator.clipboard?.writeText(url).then(() => setMessage('Sharing is not supported by this browser. Verification link copied.')).catch(() => setMessage('Sharing is not supported by this browser. Please download the image.'));
   }
  }
- return <><Button variant="outline" disabled={!file} onClick={() => { if (file) saveCredential(file, file.name); }} aria-label={kind === 'badge' ? 'Download badge' : 'Download'}><Download/>Download{kind === 'badge' ? ' badge' : ''}</Button><Button variant="outline" disabled={!file} onClick={share} aria-label={kind === 'badge' ? 'Share badge' : 'Share'}><Share2/>Share{kind === 'badge' ? ' badge' : ''}</Button>{message && <p role="status" className="w-full text-sm text-destructive">{message}{!file && <Button variant="ghost" onClick={() => setRetry(v => v + 1)}>Try again</Button>}</p>}</>;
+ return <><Button variant="outline" size={compact ? 'icon' : 'default'} className={compact ? 'size-8 shrink-0' : undefined} title={kind === 'badge' ? 'Download badge' : 'Download'} disabled={!file} onClick={() => { if (file) saveCredential(file, file.name); }} aria-label={kind === 'badge' ? 'Download badge' : 'Download'}><Download/>{!compact && <>Download{kind === 'badge' ? ' badge' : ''}</>}</Button><Button variant="outline" size={compact ? 'icon' : 'default'} className={compact ? 'size-8 shrink-0' : undefined} title={kind === 'badge' ? 'Share badge' : 'Share'} disabled={!file} onClick={share} aria-label={kind === 'badge' ? 'Share badge' : 'Share'}><Share2/>{!compact && <>Share{kind === 'badge' ? ' badge' : ''}</>}</Button>{message && <p role="status" className="w-full text-sm text-destructive">{message}{!file && <Button variant="ghost" onClick={() => setRetry(v => v + 1)}>Try again</Button>}</p>}</>;
 }

@@ -61,6 +61,7 @@ export type Database = {
           quiz_id: string
           remaining_seconds: number | null
           saved_answers: number[]
+          saved_texts: string[]
           started_at: string
           user_id: string
         }
@@ -77,6 +78,7 @@ export type Database = {
           quiz_id: string
           remaining_seconds?: number | null
           saved_answers?: number[]
+          saved_texts?: string[]
           started_at?: string
           user_id: string
         }
@@ -93,6 +95,7 @@ export type Database = {
           quiz_id?: string
           remaining_seconds?: number | null
           saved_answers?: number[]
+          saved_texts?: string[]
           started_at?: string
           user_id?: string
         }
@@ -639,26 +642,35 @@ export type Database = {
       }
       quiz_questions: {
         Row: {
+          accepted_answers: string[]
           correct_index: number
+          correct_mask: number
           id: string
           options: string[]
           prompt: string
+          qtype: string
           quiz_id: string
           sort_order: number
         }
         Insert: {
+          accepted_answers?: string[]
           correct_index: number
+          correct_mask?: number
           id?: string
           options: string[]
           prompt: string
+          qtype?: string
           quiz_id: string
           sort_order?: number
         }
         Update: {
+          accepted_answers?: string[]
           correct_index?: number
+          correct_mask?: number
           id?: string
           options?: string[]
           prompt?: string
+          qtype?: string
           quiz_id?: string
           sort_order?: number
         }
@@ -769,6 +781,7 @@ export type Database = {
         Returns: undefined
       }
       new_free_certificate_id: { Args: never; Returns: string }
+      normalize_answer: { Args: { t: string }; Returns: string }
       professional_certificate_acronym: {
         Args: { section: string; title: string }
         Returns: string
@@ -788,6 +801,7 @@ export type Database = {
           pause_session?: boolean
           report_interruption?: boolean
           target_session: string
+          text_values?: string[]
         }
         Returns: Json
       }
@@ -801,7 +815,11 @@ export type Database = {
         Returns: undefined
       }
       submit_academy_assessment: {
-        Args: { answers: number[]; target_session: string }
+        Args: {
+          answer_texts?: string[]
+          answers: number[]
+          target_session: string
+        }
         Returns: Json
       }
       verify_academy_certificate: {

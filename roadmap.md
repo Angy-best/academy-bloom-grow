@@ -1,5 +1,5 @@
 # Academy roadmap
-- [ ] Show paid/featured assessment totals and 70% passing score, remove their My Learning delete controls, and update enrollment copy; verify signed-in screens.
+- [x] Show paid/featured assessment totals and 70% passing score, remove their My Learning delete controls, and update enrollment copy; signed-in screens verified and 44 rule tests passed.
 - [x] Restore released featured pass certificates using the paid professional artwork; aligned the existing test certificate release with its already-released result and verified signed-in display.
 - [x] Add personalized gold SCA Badge of Honour alongside featured certificates only above 90%, with View, Download and Share; boundary tests, desktop/mobile views, PNG download and image-sharing handoff passed. Physical phone sharing menu remains device-dependent.
 - [x] Enlarge and green the free certificate seal and labels; increase EXPERT lettering and add badge View; signed-in badge/free certificate previews fit the desktop screen without scrolling and PNG downloads verified.

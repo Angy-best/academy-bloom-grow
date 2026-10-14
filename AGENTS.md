@@ -34,3 +34,5 @@
 - Prepare credential PNG files before enabling device actions and invoke native sharing synchronously on a tap; this preserves mobile user activation and shares the actual artwork.
 - Render paid expert and featured honour badges from shared personalized vector artwork, deriving badge kind from released attempt category and score; reuse that kind in previews and exports without extra Cloud reads.
 - Normalize authored numeric/option prefixes only in shared display helpers before adding UI numbering; this prevents learner/admin duplicates without altering saved assessment answers.
+- Expose catalog exam timing through a narrow published-program metadata function, never granting public access to quizzes or answer data; catalog and enrollment summaries share the same timing values.
+- Keep payment-first enrollment behind the existing payment activation flag; checkout opening never enrolls, and provider-confirmed successful payment must replace the pending payment action before activation.

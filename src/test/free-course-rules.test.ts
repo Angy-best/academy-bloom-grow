@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { FREE_COURSE, freeCoursePassed, isFreeCourse, canDeleteCourse, moduleQuizScore, learningAction, learnerGroupCounts, certificateStyle } from '@/lib/free-course-rules';
+import { FREE_COURSE, freeCoursePassed, isFreeCourse, canDeleteCourse, moduleQuizScore, learningAction, learnerGroupCounts, certificateStyle, canRemoveLearningProgram, EXAM_ONLY_REQUIREMENTS } from '@/lib/free-course-rules';
 describe('free course requirements', () => {
+ it('paid and featured final assessments require 70%', () => expect(EXAM_ONLY_REQUIREMENTS.passMark).toBe(70));
+ it('paid and featured assessment summaries specify 50 questions', () => expect(EXAM_ONLY_REQUIREMENTS.totalQuestions).toBe(50));
+ it('paid enrollments cannot be removed from My Learning', () => expect(canRemoveLearningProgram(360000, 'certification', false)).toBe(false));
+ it('featured enrollments cannot be removed even without a fee', () => expect(canRemoveLearningProgram(0, 'featured', false)).toBe(false));
+ it('free courses can be removed before final submission', () => expect(canRemoveLearningProgram(0, 'program', false)).toBe(true));
+ it('submitted free certifications cannot be removed', () => expect(canRemoveLearningProgram(0, 'program', true)).toBe(false));
  it('has five modules', () => expect(FREE_COURSE.modules).toBe(5));
  it('has five lessons per module and 25 total', () => { expect(FREE_COURSE.lessonsPerModule).toBe(5); expect(FREE_COURSE.modules * FREE_COURSE.lessonsPerModule).toBe(25); });
  it('has five module quiz questions', () => expect(FREE_COURSE.moduleQuestions).toBe(5));

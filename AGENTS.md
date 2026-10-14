@@ -35,3 +35,5 @@
 - Render paid expert and featured honour badges from shared personalized vector artwork, deriving badge kind from released attempt category and score; reuse that kind in previews and exports without extra Cloud reads.
 - Normalize authored numeric/option prefixes only in shared display helpers before adding UI numbering; this prevents learner/admin duplicates without altering saved assessment answers.
 - Keep exam-only summary values and My Learning removal eligibility in shared course rules so enrolled screens and enrollment details use consistent requirements.
+- Learner/public roles get only the table privileges their RLS policies need (no grants on questions, quizzes, sessions, lessons or jobs; profile updates limited to phone) so a future policy mistake cannot expose answer keys.
+- Admin sign-in is throttled via a service-only failed-attempt table (5 per 15 minutes) without scheduled cleanup.

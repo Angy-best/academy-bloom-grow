@@ -15,8 +15,14 @@ export const adminLogin = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const u = process.env['ADMIN_USERNAME'], p = process.env['ADMIN_PASSWORD'];
     if (!u || !p) throw new Error('Admin access is not configured.');
+    // Lockout: 5 failed attempts within 15 minutes blocks sign-in for 15 minutes.
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+    const { count } = await supabaseAdmin.from('admin_login_attempts').select('id', { count: 'exact', head: true }).gte('attempted_at', since);
+    if ((count ?? 0) >= 5) return { ok: false as const, locked: true as const };
     const ok = (await safeEqual(data.username, u)) && (await safeEqual(data.password, p));
-    if (!ok) { await new Promise(r => setTimeout(r, 800)); return { ok: false as const }; }
+    if (!ok) { await supabaseAdmin.from('admin_login_attempts').insert({}); await new Promise(r => setTimeout(r, 800)); return { ok: false as const }; }
+    await supabaseAdmin.from('admin_login_attempts').delete().lt('attempted_at', new Date().toISOString());
     const s = await adminSession();
     await s.update({ ok: true });
     return { ok: true as const };

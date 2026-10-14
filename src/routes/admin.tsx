@@ -32,7 +32,7 @@ function Login() {
     const f = new FormData(e.currentTarget);
     try {
       const r = await adminLogin({ data: { username: String(f.get('username') ?? ''), password: String(f.get('password') ?? '') } });
-      if (!r.ok) { setError('Incorrect username or password.'); return; }
+      if (!r.ok) { setError('locked' in r && r.locked ? 'Too many failed attempts. Please try again in 15 minutes.' : 'Incorrect username or password.'); return; }
       const st = await adminStatus();
       if (st.signedIn) qc.setQueryData(['admin-status'], st); else setError('Your browser blocked the sign-in. Open the site in its own tab and try again.');
     } catch { setError('Unable to sign in right now.'); } finally { setBusy(false); }

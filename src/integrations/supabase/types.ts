@@ -32,6 +32,21 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_login_attempts: {
+        Row: {
+          attempted_at: string
+          id: number
+        }
+        Insert: {
+          attempted_at?: string
+          id?: never
+        }
+        Update: {
+          attempted_at?: string
+          id?: never
+        }
+        Relationships: []
+      }
       assessment_sessions: {
         Row: {
           attempt_id: string | null

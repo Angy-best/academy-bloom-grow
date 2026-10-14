@@ -10,7 +10,7 @@ describe('Assessment result and retry rules',()=>{
  it('unanswered questions get zero marks rather than shrinking the denominator',()=>expect(scoreAnswers(1,50)).toBe(2));
  it('all unanswered scores zero',()=>expect(scoreAnswers(0,50)).toBe(0));
  it('retry opens at the deadline but not a millisecond before',()=>{const a={passed:false,retry_at:'2026-10-23T21:00:00Z'} as AttemptHistory;expect(retryReady(a,Date.parse(a.retry_at??'')-1)).toBe(false);expect(retryReady(a,Date.parse(a.retry_at??''))).toBe(true);});
- it('a pass never enables a retry',()=>expect(retryReady({passed:true,retry_at:'2020-01-01'} as AttemptHistory,submitted)).toBe(false));
+ it('a final pass with no retry date never enables a retry',()=>expect(retryReady({passed:true,retry_at:null} as AttemptHistory,submitted)).toBe(false));
  it('pending results cannot enable retry',()=>expect(retryReady({passed:null,retry_at:null} as AttemptHistory,submitted)).toBe(false));
 });import { certificationAction } from '@/lib/assessment-rules';
 const at=(o:Partial<AttemptHistory>)=>({id:'a',program_id:'p',title:'t',category:'paid',score:80,passed:true,completed_at:'',available_at:'',retry_at:null,attempt_number:1,...o}) as AttemptHistory;

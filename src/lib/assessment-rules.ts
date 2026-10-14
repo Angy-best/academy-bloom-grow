@@ -7,7 +7,7 @@ export const RETAKE_DAYS = { free:14, paid:28, featured:7 } as const;
 export function scoreAnswers(correct:number,total:number) { return total>0 ? Math.floor(correct*100/total) : 0; }
 export function resultRelease(category:AssessmentCategory,submitted:number) { return submitted+(category==='free'?0:RESULT_DELAY_DAYS*86400000); }
 export function retryDate(category:AssessmentCategory,release:number) { return release+RETAKE_DAYS[category]*86400000; }
-export function retryReady(attempt:AttemptHistory|undefined,now=Date.now()) { return !attempt || (attempt.passed===false && !!attempt.retry_at && Date.parse(attempt.retry_at)<=now); }
+export function retryReady(attempt:AttemptHistory|undefined,now=Date.now()) { return !attempt || (attempt.passed!==null && !!attempt.retry_at && Date.parse(attempt.retry_at)<=now); }
 export const displayDate = (value:string) => new Date(value).toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});export const FREE_MAX_ATTEMPTS = 2;
 export type CardAction = { kind:'passed'|'again'|'retry'|'awaiting'|'max'; ready:boolean; retry_at:string|null } | null;
 /** attempts: this programme's attempts, newest first. */

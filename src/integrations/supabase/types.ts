@@ -711,13 +711,6 @@ export type Database = {
     }
     Functions: {
       academy_attempt_history: { Args: never; Returns: Json }
-      academy_catalog_exam_details: {
-        Args: never
-        Returns: {
-          program_id: string
-          time_limit_minutes: number
-        }[]
-      }
       admin_set_attempt_score: {
         Args: { new_score: number; target_attempt: string }
         Returns: undefined

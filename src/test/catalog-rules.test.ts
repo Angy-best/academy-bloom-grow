@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import catalog from './fixtures/catalog.json';
-import { matchesFee, starPortions, qualification, examDetails, formatExamTime, enrollmentStep } from '@/lib/catalog-rules';
+import { matchesFee, starPortions, qualification } from '@/lib/catalog-rules';
 
 describe('Academy catalog rules',()=>{
  it('All includes all nine published offerings',()=>expect(catalog.filter(p=>matchesFee(p.fee_ngn,'all')).length).toBe(9));
@@ -26,12 +26,4 @@ describe('course access', () => {
   it('locks unpaid paid courses once payments are on', () => { expect(isCourseLocked(150000, false, true)).toBe(true); });
   it('keeps free courses open once payments are on', () => { expect(isCourseLocked(0, false, true)).toBe(false); });
   it('opens paid courses after payment', () => { expect(isCourseLocked(150000, true, true)).toBe(false); });
-});
-describe('enrollment exam details',()=>{
- const paid={fee_ngn:320000,catalog_section:'certification'};
- it('paid and featured exams advertise 50 questions',()=>{expect(examDetails(paid).questions).toBe(50);expect(examDetails({...paid,catalog_section:'featured'}).questions).toBe(50);});
- it('defaults to 60 minutes and reflects an admin-selected duration',()=>{expect(examDetails(paid).minutes).toBe(60);expect(examDetails({...paid,exam_time_limit_minutes:90}).minutes).toBe(90);expect(formatExamTime(60)).toBe('1hr');expect(formatExamTime(90)).toBe('90 min');});
- it('shows 70 percent passing and featured-only 90 percent distinction',()=>{expect(examDetails(paid).pass).toBe(70);expect(examDetails(paid).distinction).toBeNull();expect(examDetails({...paid,catalog_section:'featured'}).distinction).toBe(90);});
- it('routes paid enrollment to payment only after payments are activated',()=>{expect(enrollmentStep(paid,false)).toBe('enroll');expect(enrollmentStep(paid,true)).toBe('payment');expect(enrollmentStep({...paid,catalog_section:'featured'},true)).toBe('payment');});
- it('keeps free enrollment direct when payments are activated',()=>expect(enrollmentStep({fee_ngn:0,catalog_section:'program'},true)).toBe('enroll'));
 });

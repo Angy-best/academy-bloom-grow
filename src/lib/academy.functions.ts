@@ -9,9 +9,9 @@ import { certificateId, phoneSchema } from './academy-schemas';
 export const listPrograms = createServerFn({method:'GET'}).handler(async () => {
   const key = process.env['SUPABASE_PUBLISHABLE_KEY']!;
   const client = createClient<Database>(process.env['SUPABASE_URL']!, key, {auth:{persistSession:false},global:{fetch:(input,init)=>{const h=new Headers(init?.headers);if(key.startsWith('sb_')&&h.get('Authorization')===`Bearer ${key}`)h.delete('Authorization');h.set('apikey',key);return fetch(input,{...init,headers:h});}}});
-  const [programs,exams]=await Promise.all([client.from('programs').select('*').eq('published',true).order('sort_order'),client.rpc('academy_catalog_exam_details')]);
-  if(programs.error||exams.error)throw new Error('Unable to load certifications. Please try again.');
-  return programs.data.map(p=>{const exam=exams.data.find(q=>q.program_id===p.id);return {...p,exam_time_limit_minutes:exam?exam.time_limit_minutes:60};});
+  const {data,error}=await client.from('programs').select('*').eq('published',true).order('sort_order');
+  if(error)throw new Error('Unable to load certifications. Please try again.');
+  return data;
 });
 export const verifyCertificate = createServerFn({method:'POST'}).inputValidator((input:unknown)=>z.object({value:z.string().max(2048)}).parse(input)).handler(async ({data})=>{
   const id=certificateId(data.value);

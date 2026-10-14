@@ -169,6 +169,13 @@
       "when": 1791980867319,
       "tag": "0023_free_retry_restart",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1791981287075,
+      "tag": "0024_featured_pass_retry_wait",
+      "breakpoints": true
     }
   ]
 }

@@ -47,6 +47,13 @@ export const adminOverview = createServerFn({ method: 'GET' }).handler(async () 
   const progById = new Map((programs.data ?? []).map(p => [p.id, p]));
   const people = new Map((profiles.data ?? []).map(p => [p.id, p]));
   const finals = (attempts.data ?? []).filter(a => a.quizzes?.kind === 'final');
+  const featuredIds = finals.filter(a => a.quizzes?.programs?.catalog_section === 'featured').map(a => a.id);
+  const sessions = featuredIds.length ? await db.from('assessment_sessions').select('attempt_id,questions,saved_texts').in('attempt_id', featuredIds) : { data: [], error: null };
+  fail('Unable to load bonus answers.', sessions.error);
+  const openByAttempt = new Map((sessions.data ?? []).map(s => {
+    const qs = Array.isArray(s.questions) ? s.questions as { qtype?: string; prompt?: string }[] : [];
+    return [s.attempt_id as string, qs.flatMap((q, i) => q.qtype === 'open' ? [{ number: i + 1, answer: (s.saved_texts?.[i] ?? '').trim() }] : [])];
+  }));
   const kindsByUser = new Map<string, Set<string>>();
   for (const e of enrollments.data ?? []) {
     const p = progById.get(e.program_id); if (!p) continue;
@@ -62,7 +69,7 @@ export const adminOverview = createServerFn({ method: 'GET' }).handler(async () 
     examsCompleted: finals.length,
     passRate: finals.length ? Math.round((finals.filter(a => a.passed).length / finals.length) * 100) : 0,
     users,
-    certificationResults: (programs.data ?? []).filter(p => p.catalog_section === 'featured').map(p => ({ id: p.id, title: p.title, featured: p.catalog_section === 'featured', results: finals.filter(a => a.quizzes?.programs?.id === p.id).map(a => { const who = people.get(a.user_id); return { id: a.id, learner: who ? `${who.first_name} ${who.last_name}` : 'Learner', country: who?.country ?? null, phone: who?.phone ?? null, score: a.score, passed: a.passed, attempt: a.attempt_number, shown: Date.parse(a.result_available_at) <= Date.now(), available_at: a.result_available_at }; }) })),
+    certificationResults: (programs.data ?? []).filter(p => p.catalog_section === 'featured').map(p => ({ id: p.id, title: p.title, featured: p.catalog_section === 'featured', results: finals.filter(a => a.quizzes?.programs?.id === p.id).map(a => { const who = people.get(a.user_id); return { id: a.id, learner: who ? `${who.first_name} ${who.last_name}` : 'Learner', country: who?.country ?? null, phone: who?.phone ?? null, score: a.score, passed: a.passed, attempt: a.attempt_number, bonus: openByAttempt.get(a.id) ?? [], shown: Date.parse(a.result_available_at) <= Date.now(), available_at: a.result_available_at }; }) })),
     recentRegistrations: users,
     recentResults: finals.map(a => {
       const who = people.get(a.user_id);

@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { queryOptions, useSuspenseQuery, useQueryClient, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, FileText, PlayCircle, Lock, Download, CircleCheck, TriangleAlert, Menu } from 'lucide-react';
+import { ArrowLeft, FileText, PlayCircle, Lock, Download, CircleCheck, TriangleAlert, Menu, ListChecks, Target } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getCourseLessons, completeLesson, startAssessment } from '@/lib/learn.functions';
-import { isFreeCourse, moduleQuizScore, type Assessment } from '@/lib/free-course-rules';
+import { isFreeCourse, moduleQuizScore, EXAM_ONLY_REQUIREMENTS, type Assessment } from '@/lib/free-course-rules';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { AssessmentNotice } from '@/components/academy/assessment-notice';
 import { AssessmentPanel } from '@/components/academy/assessment';
@@ -40,7 +40,7 @@ function Learn() {
     <h1 className="mt-3 text-3xl font-bold sm:text-4xl">{data.program.title}</h1>
     <p className="mt-4 max-w-2xl text-muted-foreground">{data.program.description}</p>
     {data.locked ? <div className="mt-10 border bg-card p-8 text-center"><Lock className="mx-auto text-primary" /><p className="mt-4 font-semibold">Complete payment to unlock this course.</p></div>
-      : !free ? <section className="mt-10 border-t py-8"><h2 className="text-2xl">Assessment</h2>{assessment ? <AssessmentPanel key={assessment.session_id} assessment={assessment} proctored onDone={()=>{void qc.invalidateQueries({queryKey:['course-lessons',programId]});void qc.invalidateQueries({queryKey:['academy-account']});}}/> : examClosed ? <Button asChild variant="outline" className="mt-5"><Link to="/dashboard" search={{view:'certificates'}}>View result</Link></Button> : <Button className="mt-5" onClick={()=>setNotice(data.quizzes.find(q=>q.kind==='final')?.id??'not-ready')}>Take assessment</Button>}</section>
+      : !free ? <section className="mt-10 border-t py-8"><h2 className="text-2xl">Assessment</h2>{!assessment&&<div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-normal text-muted-foreground"><p className="flex items-center gap-2"><ListChecks size={16}/>Total Questions: {EXAM_ONLY_REQUIREMENTS.totalQuestions}</p><p className="flex items-center gap-2"><Target size={16}/>Passing Score: {EXAM_ONLY_REQUIREMENTS.passMark}%</p></div>}{assessment ? <AssessmentPanel key={assessment.session_id} assessment={assessment} proctored onDone={()=>{void qc.invalidateQueries({queryKey:['course-lessons',programId]});void qc.invalidateQueries({queryKey:['academy-account']});}}/> : examClosed ? <Button asChild variant="outline" className="mt-5"><Link to="/dashboard" search={{view:'certificates'}}>View result</Link></Button> : <Button className="mt-5" onClick={()=>setNotice(data.quizzes.find(q=>q.kind==='final')?.id??'not-ready')}>Take assessment</Button>}</section>
       : data.modules.length === 0 && data.quizzes.length === 0 ? <p className="mt-10 border bg-card p-8 text-center text-muted-foreground">Lessons for this course will appear here soon.</p>
       : <CourseStepper data={data} free={free} busy={busy} assessment={assessment} onDone={done} onBegin={begin} onNotice={setNotice} onAssessmentDone={()=>{void qc.invalidateQueries({queryKey:['course-lessons',programId]});void qc.invalidateQueries({queryKey:['academy-account']});}} onModuleComplete={()=>setAssessment(null)}/>}
     <Dialog open={!!notice} onOpenChange={o=>{if(!o){setNoticeDismissed(true);setNotice(null);}}}><DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-2xl"><DialogTitle className="text-destructive">Before You Begin</DialogTitle><DialogDescription>Assessment rules and conditions</DialogDescription><AssessmentNotice/><div className="mt-2 flex flex-wrap gap-3"><Button onClick={()=>{const id=notice;setNoticeDismissed(true);setNotice(null);if(id==='not-ready'){setMessage('This assessment is not ready yet. Your enrollment remains in My Learning.');}else if(id)void begin(id);}}>Take Assessment</Button><Button variant="outline" onClick={()=>{setNoticeDismissed(true);setNotice(null);}}>No, Not Yet Ready</Button></div></DialogContent></Dialog>

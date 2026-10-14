@@ -1,4 +1,6 @@
 # Academy roadmap
+- [x] Update anytime-from retry wording, live paid/featured exam summaries and enrollment details; remove enrollment success message. Signed-in desktop/mobile details and retry popup verified; 46 tests passed.
+- [x] Prepare payment-first enrollment dialog behind the existing disabled payment flag, without simulating payment or enabling a provider; activation still requires verified checkout integration.
 - [x] Restore released featured pass certificates using the paid professional artwork; aligned the existing test certificate release with its already-released result and verified signed-in display.
 - [x] Add personalized gold SCA Badge of Honour alongside featured certificates only above 90%, with View, Download and Share; boundary tests, desktop/mobile views, PNG download and image-sharing handoff passed. Physical phone sharing menu remains device-dependent.
 - [x] Enlarge and green the free certificate seal and labels; increase EXPERT lettering and add badge View; signed-in badge/free certificate previews fit the desktop screen without scrolling and PNG downloads verified.
@@ -19,7 +21,7 @@
 - [x] Add durable answer autosave, interruption resume, countdown and numbered question navigation with confirmed submission.
 - [x] Implement 3-day paid/featured result release, immediate free results, full-question scoring and retake windows (free 2 weeks, paid 4 weeks, featured 1 week).
 - [x] Add result/certificate attempt history and share actions in My Certificates; verified second trial and professional certificate PNG download.
-- [ ] Activate payment-required paid/featured attempts and retakes — waiting for user payment guidelines; payment reservation checks are prepared but disabled.
+- [ ] Activate payment-required paid/featured enrollment, attempts and retakes — waiting for payment connection; use the supplied payment-first guidelines and verified payment confirmation, never enroll on cancellation.
 - [ ] Connect external AI monitoring — waiting for collaboration guidelines; requested notice retained, no AI/camera service activated.
 - [x] Add featured-only observed interruption counts and informational suspicious flags to admin learners.
 - [x] Test timing, scores, certificate eligibility, result release and retake rules; verified signed-in submission, hidden/released results, retry rejection, second trial, and downloaded logo artwork; temporary checks removed.

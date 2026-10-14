@@ -17,7 +17,8 @@ const at=(o:Partial<AttemptHistory>)=>({id:'a',program_id:'p',title:'t',category
 describe('certification card actions',()=>{
  it('paid pass shows Taken and Passed',()=>expect(certificationAction('paid',[at({})])?.kind).toBe('passed'));
  it('paid fail waits 4-week retry',()=>expect(certificationAction('paid',[at({score:50,passed:false,retry_at:'2099-01-01'})])).toMatchObject({kind:'retry',ready:false}));
- it('featured 89% pass can take again',()=>expect(certificationAction('featured',[at({score:89})])).toMatchObject({kind:'again',ready:true}));
+ it('featured 89% pass can take again after the wait',()=>expect(certificationAction('featured',[at({score:89,retry_at:'2000-01-01'})])).toMatchObject({kind:'again',ready:true}));
+ it('featured 89% pass waits before taking again',()=>expect(certificationAction('featured',[at({score:89,retry_at:'2099-01-01'})])).toMatchObject({kind:'again',ready:false}));
  it('featured 90% pass is final',()=>expect(certificationAction('featured',[at({score:90})])?.kind).toBe('passed'));
  it('free pass is Taken and Passed',()=>expect(certificationAction('free',[at({})])?.kind).toBe('passed'));
  it('free fail offers Retry',()=>expect(certificationAction('free',[at({score:40,passed:false,retry_at:'2000-01-01'})])).toMatchObject({kind:'retry',ready:true}));

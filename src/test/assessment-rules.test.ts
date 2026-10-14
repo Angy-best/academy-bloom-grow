@@ -19,6 +19,7 @@ describe('certification card actions',()=>{
  it('paid fail waits 4-week retry',()=>expect(certificationAction('paid',[at({score:50,passed:false,retry_at:'2099-01-01'})])).toMatchObject({kind:'retry',ready:false}));
  it('featured 89% pass can take again',()=>expect(certificationAction('featured',[at({score:89})])).toMatchObject({kind:'again',ready:true}));
  it('featured 90% pass is final',()=>expect(certificationAction('featured',[at({score:90})])?.kind).toBe('passed'));
- it('free pass allows a second take',()=>expect(certificationAction('free',[at({})])?.kind).toBe('again'));
- it('free allows maximum 2 takes',()=>expect(certificationAction('free',[at({}),at({})])?.kind).toBe('passed'));
+ it('free pass is Taken and Passed',()=>expect(certificationAction('free',[at({})])?.kind).toBe('passed'));
+ it('free fail offers Retry',()=>expect(certificationAction('free',[at({score:40,passed:false,retry_at:'2000-01-01'})])).toMatchObject({kind:'retry',ready:true}));
+ it('free allows maximum 2 takes',()=>expect(certificationAction('free',[at({score:40,passed:false}),at({score:40,passed:false})])?.kind).toBe('max'));
 });

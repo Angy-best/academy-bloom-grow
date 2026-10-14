@@ -15,8 +15,9 @@ export function certificationAction(category:AssessmentCategory, attempts:Attemp
   const last=attempts[0]; if(!last) return null;
   if(last.score===null) return {kind:'awaiting',ready:false,retry_at:null};
   if(category==='free'){
-    if(attempts.length>=FREE_MAX_ATTEMPTS) return attempts.some(a=>a.passed)?{kind:'passed',ready:true,retry_at:null}:{kind:'max',ready:false,retry_at:null};
-    return {kind:'again',ready:last.passed===true||retryReady(last,now),retry_at:last.retry_at};
+    if(attempts.some(a=>a.passed)) return {kind:'passed',ready:true,retry_at:null};
+    if(attempts.length>=FREE_MAX_ATTEMPTS) return {kind:'max',ready:false,retry_at:null};
+    return {kind:'retry',ready:retryReady(last,now),retry_at:last.retry_at};
   }
   if(last.passed) return category==='featured'&&last.score<90?{kind:'again',ready:true,retry_at:null}:{kind:'passed',ready:true,retry_at:null};
   return {kind:'retry',ready:retryReady(last,now),retry_at:last.retry_at};

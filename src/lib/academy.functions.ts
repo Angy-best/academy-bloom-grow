@@ -55,3 +55,9 @@ export const updatePhone=createServerFn({method:'POST'}).middleware([requireSupa
   if(error)throw new Error('Unable to delete your account. Please try again.');
   return {success:true};
 });
+
+export const restartFreeCourse=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>z.object({program_id:z.string().uuid()}).parse(input)).handler(async({data,context})=>{
+  const {error}=await context.supabase.rpc('restart_free_course',{target_program:data.program_id});
+  if(error)throw new Error(error.message||'Unable to restart this course.');
+  return {success:true};
+});

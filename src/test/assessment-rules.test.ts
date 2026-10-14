@@ -12,4 +12,13 @@ describe('Assessment result and retry rules',()=>{
  it('retry opens at the deadline but not a millisecond before',()=>{const a={passed:false,retry_at:'2026-10-23T21:00:00Z'} as AttemptHistory;expect(retryReady(a,Date.parse(a.retry_at??'')-1)).toBe(false);expect(retryReady(a,Date.parse(a.retry_at??''))).toBe(true);});
  it('a pass never enables a retry',()=>expect(retryReady({passed:true,retry_at:'2020-01-01'} as AttemptHistory,submitted)).toBe(false));
  it('pending results cannot enable retry',()=>expect(retryReady({passed:null,retry_at:null} as AttemptHistory,submitted)).toBe(false));
+});import { certificationAction } from '@/lib/assessment-rules';
+const at=(o:Partial<AttemptHistory>)=>({id:'a',program_id:'p',title:'t',category:'paid',score:80,passed:true,completed_at:'',available_at:'',retry_at:null,attempt_number:1,...o}) as AttemptHistory;
+describe('certification card actions',()=>{
+ it('paid pass shows Taken and Passed',()=>expect(certificationAction('paid',[at({})])?.kind).toBe('passed'));
+ it('paid fail waits 4-week retry',()=>expect(certificationAction('paid',[at({score:50,passed:false,retry_at:'2099-01-01'})])).toMatchObject({kind:'retry',ready:false}));
+ it('featured 89% pass can take again',()=>expect(certificationAction('featured',[at({score:89})])).toMatchObject({kind:'again',ready:true}));
+ it('featured 90% pass is final',()=>expect(certificationAction('featured',[at({score:90})])?.kind).toBe('passed'));
+ it('free pass allows a second take',()=>expect(certificationAction('free',[at({})])?.kind).toBe('again'));
+ it('free allows maximum 2 takes',()=>expect(certificationAction('free',[at({}),at({})])?.kind).toBe('passed'));
 });

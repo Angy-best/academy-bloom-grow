@@ -755,6 +755,10 @@ export type Database = {
         Args: { target_attempt: string }
         Returns: string
       }
+      restart_free_course: {
+        Args: { target_program: string }
+        Returns: undefined
+      }
       run_academy_curriculum_callback: { Args: never; Returns: undefined }
       save_academy_answers: {
         Args: {

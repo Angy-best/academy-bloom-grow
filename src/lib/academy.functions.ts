@@ -11,7 +11,10 @@ export const listPrograms = createServerFn({method:'GET'}).handler(async () => {
   const client = createClient<Database>(process.env['SUPABASE_URL']!, key, {auth:{persistSession:false},global:{fetch:(input,init)=>{const h=new Headers(init?.headers);if(key.startsWith('sb_')&&h.get('Authorization')===`Bearer ${key}`)h.delete('Authorization');h.set('apikey',key);return fetch(input,{...init,headers:h});}}});
   const {data,error}=await client.from('programs').select('*').eq('published',true).order('sort_order');
   if(error)throw new Error('Unable to load certifications. Please try again.');
-  return data;
+  const ids=data.filter(p=>p.fee_ngn>0||p.catalog_section==='featured').map(p=>p.id);
+  const minutes=new Map<string,number|null>();
+  if(ids.length){const {supabaseAdmin}=await import('@/integrations/supabase/client.server');const {data:q}=await supabaseAdmin.from('quizzes').select('program_id,time_limit_minutes').eq('kind','final').in('program_id',ids);for(const r of q??[])minutes.set(r.program_id,r.time_limit_minutes);}
+  return data.map(p=>({...p,exam_minutes:minutes.get(p.id)??null}));
 });
 export const verifyCertificate = createServerFn({method:'POST'}).inputValidator((input:unknown)=>z.object({value:z.string().max(2048)}).parse(input)).handler(async ({data})=>{
   const id=certificateId(data.value);

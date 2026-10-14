@@ -17,7 +17,7 @@ const courseQuery = (programId: string) => queryOptions({ queryKey: ['course-les
 
 export const Route = createFileRoute('/_authenticated/learn/$programId')({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(courseQuery(params.programId)),
-  head: () => academyHead('Course', 'Study your Signal Connect Africa Academy course modules and lessons.'),
+  head: ({ loaderData }) => { const p = (loaderData as { program?: { title?: string; description?: string } } | undefined)?.program; return academyHead(p?.title ?? 'Course', p?.description || 'Study your Signal Connect Africa Academy course modules and lessons.'); },
   errorComponent: ({ reset }) => <div className="site-width py-20"><h1 className="text-2xl font-bold">This course couldn’t load</h1><Button className="mt-4" onClick={reset}>Try again</Button></div>,
   notFoundComponent: () => <p className="site-width py-20">Course not found.</p>,
   component: Learn,

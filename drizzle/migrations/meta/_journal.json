@@ -190,6 +190,13 @@
       "when": 1792006169282,
       "tag": "0026_mixed_question_types",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1792010384808,
+      "tag": "0027_weight_open_questions_two_marks",
+      "breakpoints": true
     }
   ]
 }

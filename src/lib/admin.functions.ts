@@ -192,8 +192,13 @@ export const saveQuiz = createServerFn({ method: 'POST' }).inputValidator((i: un
 
 export const saveQuestion = createServerFn({ method: 'POST' }).inputValidator((i: unknown) => z.object({
   id: uuid.optional(), quiz_id: uuid, prompt: z.string().trim().min(1).max(2000),
-  options: z.array(z.string().trim().min(1).max(500)).min(2).max(8), correct_index: z.number().int().min(0), sort_order: z.number().int(),
-}).refine(q => q.correct_index < q.options.length, 'Choose the correct answer').parse(i)).handler(async ({ data }) => {
+  qtype: z.enum(['single', 'multiple', 'truefalse', 'text', 'open']).default('single'),
+  options: z.array(z.string().trim().min(1).max(500)).max(8), correct_index: z.number().int().min(0), correct_mask: z.number().int().min(0).max(255).default(0),
+  accepted_answers: z.array(z.string().trim().min(1).max(200)).max(20).default([]), sort_order: z.number().int(),
+}).refine(q => q.qtype === 'text' || q.qtype === 'open' ? q.options.length === 0 : q.options.length >= 2, 'Check the options')
+  .refine(q => q.qtype !== 'single' && q.qtype !== 'truefalse' || q.correct_index < q.options.length, 'Choose the correct answer')
+  .refine(q => q.qtype !== 'multiple' || (q.correct_mask > 0 && q.correct_mask < (1 << q.options.length)), 'Choose the correct answers')
+  .refine(q => q.qtype !== 'text' || q.accepted_answers.length > 0, 'Add at least one accepted answer').parse(i)).handler(async ({ data }) => {
   const db = await requireAdmin();
   const { id, ...row } = data;
   const res = id ? await db.from('quiz_questions').update(row).eq('id', id) : await db.from('quiz_questions').insert(row);

@@ -27,3 +27,9 @@ describe('free course requirements', () => {
  it('uses free artwork for the supplied numeric identifier',()=>expect(certificateStyle('7391846205837164928501746392')).toBe('free'));
  it('uses professional artwork for the supplied professional identifier',()=>expect(certificateStyle('SCA-PFA-2026-00124')).toBe('professional'));
 });
+import { isAnswered, toggleOption } from '@/lib/free-course-rules';
+describe('mixed question answers', () => {
+  it('multiple select toggles options into a mask', () => expect(toggleOption(toggleOption(-1, 0), 3)).toBe(9));
+  it('clearing every option leaves the question unanswered', () => expect(toggleOption(1, 0)).toBe(-1));
+  it('typed answers count only when not blank', () => { expect(isAnswered('text', 0, '  ')).toBe(false); expect(isAnswered('text', 0, 'secret')).toBe(true); });
+});

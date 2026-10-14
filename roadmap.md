@@ -1,4 +1,6 @@
 # Academy roadmap
+- [ ] Update retry wording, live paid/featured exam summaries and enrollment details; remove enrollment success message.
+- [ ] Prepare payment-first enrollment dialog for future connection without simulating payment or enabling a provider.
 - [x] Restore released featured pass certificates using the paid professional artwork; aligned the existing test certificate release with its already-released result and verified signed-in display.
 - [x] Add personalized gold SCA Badge of Honour alongside featured certificates only above 90%, with View, Download and Share; boundary tests, desktop/mobile views, PNG download and image-sharing handoff passed. Physical phone sharing menu remains device-dependent.
 - [x] Enlarge and green the free certificate seal and labels; increase EXPERT lettering and add badge View; signed-in badge/free certificate previews fit the desktop screen without scrolling and PNG downloads verified.

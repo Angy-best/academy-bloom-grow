@@ -1,6 +1,6 @@
 # Academy roadmap
-- [ ] Expand Entrepreneurship and Cybersecurity lessons and enrich Executive Leadership with structured subject-specific content.
-- [ ] Reset only the current learner’s paid/featured certification records for testing and verify the untouched free records.
+- [x] Expand all 25 Entrepreneurship and 25 Cybersecurity lessons and enrich all 25 Executive Leadership lessons with structured subject-specific content; signed-in lesson views verified.
+- [x] Reset only the current learner’s paid/featured certification records for testing; catalog shows Explore Certification and free enrollment, attempt and lesson-progress counts remain unchanged.
 - [x] Show paid/featured assessment totals and 70% passing score, remove their My Learning delete controls, and update enrollment copy; signed-in screens verified and 44 rule tests passed.
 - [x] Restore released featured pass certificates using the paid professional artwork; aligned the existing test certificate release with its already-released result and verified signed-in display.
 - [x] Add personalized gold SCA Badge of Honour alongside featured certificates only above 90%, with View, Download and Share; boundary tests, desktop/mobile views, PNG download and image-sharing handoff passed. Physical phone sharing menu remains device-dependent.

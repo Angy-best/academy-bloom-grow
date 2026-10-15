@@ -12,6 +12,7 @@ import { academyHead, accountQuery } from '@/lib/academy-queries';
 import { retryReady } from '@/lib/assessment-rules';
 import { contentLabel } from '@/lib/content-labels';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { LessonBody } from '@/components/academy/lesson-body';
 
 const courseQuery = (programId: string) => queryOptions({ queryKey: ['course-lessons', programId], queryFn: () => getCourseLessons({ data: { programId } }) });
 
@@ -84,7 +85,7 @@ function CourseStepper({ data, free, busy, assessment, onDone, onBegin, onNotice
         {step.intro && <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{step.intro}</p>}
         {step.kind === 'lesson' && step.lesson && <>
           <h2 className="mt-5 flex items-center gap-2 text-xl font-bold">{step.lesson.content_type === 'video' ? <PlayCircle size={20} className="text-primary" /> : <FileText size={20} className="text-primary" />}{step.label} {contentLabel(step.lesson.title)}</h2>
-          {step.lesson.body && <p className="mt-4 whitespace-pre-line text-sm leading-relaxed">{step.lesson.body}</p>}
+          {step.lesson.body && <LessonBody body={step.lesson.body} />}
           {step.lesson.url && step.lesson.content_type === 'video' && <video controls preload="metadata" src={step.lesson.url} className="mt-4 w-full max-w-3xl bg-muted" />}
           {step.lesson.url && step.lesson.content_type === 'pdf' && <iframe title={step.lesson.title} src={step.lesson.url} className="mt-4 h-[70vh] w-full border" />}
           {step.lesson.url && <Button asChild variant="outline" size="sm" className="mt-4"><a href={step.lesson.url} target="_blank" rel="noopener noreferrer"><Download />{step.lesson.file_name ?? 'Open file'}</a></Button>}

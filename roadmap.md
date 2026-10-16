@@ -1,4 +1,5 @@
 # Current tasks
+- [ ] Reset Ini's paid/featured test records; retain complimentary Critical Thinking and CHTP access, remove other paid enrollments, and verify My Learning/My Certificates.
 - [x] Correct Critical Thinking to 47 one-mark automatic questions scaled to 88%, preserve certificates and recalculate assessment displays; 52 tests passed and admin reads 84.88%
 - [x] "Continue Assessment" button when an active session exists
 - [x] Confirmed 3-day result release is automatic, no admin edit needed

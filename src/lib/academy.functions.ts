@@ -26,6 +26,7 @@ export const verifyCertificate = createServerFn({method:'POST'}).inputValidator(
 });
 export const getAcademyAccount=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
   const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+  await supabaseAdmin.rpc('submit_expired_assessments_for',{target_user:context.userId});
   const [profile,enrollments,certificates,history,active]=await Promise.all([context.supabase.from('profiles').select('*').eq('id',context.userId).single(),context.supabase.from('enrollments').select('*, programs(*)').eq('user_id',context.userId).order('enrolled_at',{ascending:false}),context.supabase.from('certificates').select('*').eq('user_id',context.userId),context.supabase.rpc('academy_attempt_history'),supabaseAdmin.from('assessment_sessions').select('quizzes!inner(program_id,kind)').eq('user_id',context.userId).eq('quizzes.kind','final').is('attempt_id',null)]);
   if(profile.error||enrollments.error||certificates.error||history.error||active.error)throw new Error('Unable to load your Academy account.');
   const activeProgramIds=[...new Set((active.data??[]).map(r=>(r.quizzes as unknown as {program_id:string}).program_id))];

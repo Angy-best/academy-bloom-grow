@@ -15,6 +15,7 @@ export const getCourseLessons = createServerFn({ method: 'GET' })
     if (error) throw new Error('Unable to load this course.');
     if (!program) return null;
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    await supabaseAdmin.rpc('submit_expired_assessments_for', { target_user: context.userId });
     const {data: mode}=await supabaseAdmin.rpc('current_payment_mode');
     const { data: paid, error: paymentError } = await supabaseAdmin.from('payments').select('id').eq('program_id', program.id).eq('user_id', context.userId).eq('status', 'paid').eq('mode',mode??'test');
     if (paymentError) throw new Error('Unable to confirm course access.');

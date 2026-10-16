@@ -25,7 +25,7 @@
 - Bundle professional certificate fonts and convert exported lettering to vector paths using those fonts so PNG typography matches the preview without image font fallback; validate canonical and legacy issued identifier shapes before public verification lookups to separate format errors without extra Cloud calls.
 - Paid and featured programs are exam-only; atomic scoring includes every question, with server-enforced result visibility, certificate release and retry eligibility; account deletion re-verifies the password server-side before privileged removal.
 - Persist assessment answers and active-time budgets atomically, with serialized answer saves and active-session clock checkpoints; interruption recovery never starts a new attempt.
-- Derive result release and retry availability from stored timestamps during reads, without scheduled work; reserve one verified payment per attempt only when program payment enforcement is activated.
+- Derive result release/retry from stored timestamps without scheduled work; Flutterwave hosted checkout is server-verified, settled idempotently by service-only code/signed webhooks, and each verified current-mode payment enrolls/reserves one attempt.
 - Keep attempt history behind an owner-authenticated redacted database function so pending scores and certificates cannot leak through direct reads or verification.
 - Remove enrollment and lesson/module progress atomically while preserving submitted final attempts and certificates, preventing removal/re-enrollment from bypassing retry windows.
 - Exam clock recovery is computed server-side in the start/save functions from clock checkpoints (free: away time never counts; paid/featured: away time counts only beyond a grace window); clients never supply elapsed time.

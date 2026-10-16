@@ -25,9 +25,11 @@ export const verifyCertificate = createServerFn({method:'POST'}).inputValidator(
   return rows?.[0]??null;
 });
 export const getAcademyAccount=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
-  const [profile,enrollments,certificates,history]=await Promise.all([context.supabase.from('profiles').select('*').eq('id',context.userId).single(),context.supabase.from('enrollments').select('*, programs(*)').eq('user_id',context.userId).order('enrolled_at',{ascending:false}),context.supabase.from('certificates').select('*').eq('user_id',context.userId),context.supabase.rpc('academy_attempt_history')]);
-  if(profile.error||enrollments.error||certificates.error||history.error)throw new Error('Unable to load your Academy account.');
-  return {profile:profile.data,enrollments:enrollments.data,certificates:certificates.data,attempts:history.data as unknown as AttemptHistory[]};
+  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+  const [profile,enrollments,certificates,history,active]=await Promise.all([context.supabase.from('profiles').select('*').eq('id',context.userId).single(),context.supabase.from('enrollments').select('*, programs(*)').eq('user_id',context.userId).order('enrolled_at',{ascending:false}),context.supabase.from('certificates').select('*').eq('user_id',context.userId),context.supabase.rpc('academy_attempt_history'),supabaseAdmin.from('assessment_sessions').select('quizzes!inner(program_id,kind)').eq('user_id',context.userId).eq('quizzes.kind','final').is('attempt_id',null)]);
+  if(profile.error||enrollments.error||certificates.error||history.error||active.error)throw new Error('Unable to load your Academy account.');
+  const activeProgramIds=[...new Set((active.data??[]).map(r=>(r.quizzes as unknown as {program_id:string}).program_id))];
+  return {profile:profile.data,enrollments:enrollments.data,certificates:certificates.data,attempts:history.data as unknown as AttemptHistory[],activeProgramIds};
 });
 export const enrollProgram=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>z.object({program_id:z.string().uuid()}).parse(input)).handler(async({data,context})=>{
   const {data:program}=await context.supabase.from('programs').select('fee_ngn,catalog_section,published').eq('id',data.program_id).maybeSingle();

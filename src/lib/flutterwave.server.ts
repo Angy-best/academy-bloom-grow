@@ -19,6 +19,8 @@ async function call(mode: PaymentMode, path: string, init?: RequestInit) {
 export async function createHostedCheckout(mode: PaymentMode, input: { txRef: string; amount: number; redirectUrl: string; email: string; name: string; phone?: string | null; title: string; programId: string; userId: string }) {
   const r = await call(mode, '/payments', { method: 'POST', body: JSON.stringify({
     tx_ref: input.txRef, amount: input.amount, currency: 'NGN', redirect_url: input.redirectUrl,
+    // Card listed first so it opens as the primary option; all other methods stay enabled.
+    payment_options: 'card, banktransfer, ussd, account, nqr',
     customer: { email: input.email, name: input.name, phonenumber: input.phone ?? undefined },
     customizations: { title: 'Signal Connect Africa Academy', description: input.title },
     meta: { program_id: input.programId, user_id: input.userId },

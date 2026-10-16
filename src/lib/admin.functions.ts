@@ -219,7 +219,7 @@ export const adminRevenue = createServerFn({ method: 'POST' })
     const db = await requireAdmin();
     const [programs, payments] = await Promise.all([
       db.from('programs').select('id,title,fee_ngn').is('deleted_at', null).gt('fee_ngn', 0).order('sort_order'),
-      db.from('payments').select('program_id,amount_ngn').eq('mode', 'live').eq('status', 'paid').gte('paid_at', data.from).lt('paid_at', data.to),
+      db.from('payments').select('program_id,amount_ngn').eq('mode', 'live').eq('status', 'paid').eq('provider', 'flutterwave').gte('paid_at', data.from).lt('paid_at', data.to),
     ]);
     fail('Unable to load revenue.', programs.error || payments.error);
     const byProgram = new Map<string, { total: number; count: number }>();

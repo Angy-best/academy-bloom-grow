@@ -41,12 +41,12 @@ export const adminOverview = createServerFn({ method: 'GET' }).handler(async () 
     db.from('programs').select('id,title,fee_ngn,catalog_section').is('deleted_at', null),
     db.from('enrollments').select('user_id,program_id,status,enrolled_at'),
     db.from('certificates').select('id', { count: 'exact', head: true }),
-    db.from('quiz_attempts').select('id,score,passed,completed_at,result_available_at,attempt_number,user_id,quizzes!inner(title,kind,programs(id,title,catalog_section,fee_ngn))').eq('quizzes.kind', 'final').order('completed_at', { ascending: false }),
+    db.from('quiz_attempts').select('id,score,score_exact,passed,completed_at,result_available_at,attempt_number,user_id,quizzes!inner(title,kind,programs(id,title,catalog_section,fee_ngn))').eq('quizzes.kind', 'final').order('completed_at', { ascending: false }),
   ]);
   fail('Unable to load dashboard.', profiles.error || programs.error || enrollments.error || certs.error || attempts.error);
   const progById = new Map((programs.data ?? []).map(p => [p.id, p]));
   const people = new Map((profiles.data ?? []).map(p => [p.id, p]));
-  const finals = (attempts.data ?? []).filter(a => a.quizzes?.kind === 'final');
+  const finals = (attempts.data ?? []).filter(a => a.quizzes?.kind === 'final').map(a=>({...a,score:a.score_exact??a.score}));
   const featuredIds = finals.filter(a => a.quizzes?.programs?.catalog_section === 'featured').map(a => a.id);
   const sessions = featuredIds.length ? await db.from('assessment_sessions').select('attempt_id,questions,saved_texts').in('attempt_id', featuredIds) : { data: [], error: null };
   fail('Unable to load bonus answers.', sessions.error);
@@ -125,11 +125,11 @@ export const courseContent = createServerFn({ method: 'GET' }).inputValidator((i
   ]);
   fail('Unable to load course content.', mods.error || quizzes.error);
   const quizIds = (quizzes.data ?? []).filter(q => q.kind === 'final').map(q => q.id);
-  const attempts = quizIds.length ? await db.from('quiz_attempts').select('id,quiz_id,score,passed,completed_at,profiles(first_name,last_name,email)').in('quiz_id', quizIds).order('completed_at', { ascending: false }) : { data: [], error: null };
+  const attempts = quizIds.length ? await db.from('quiz_attempts').select('id,quiz_id,score,score_exact,passed,completed_at,profiles(first_name,last_name,email)').in('quiz_id', quizIds).order('completed_at', { ascending: false }) : { data: [], error: null };
   fail('Unable to load scores.', attempts.error);
   return {
     modules: (mods.data ?? []).map(m => ({ ...m, course_lessons: [...m.course_lessons].sort((a, b) => a.sort_order - b.sort_order) })),
-    quizzes: (quizzes.data ?? []).map(q => ({ ...q, quiz_questions: [...q.quiz_questions].sort((a, b) => a.sort_order - b.sort_order), attempts: (attempts.data ?? []).filter(a => a.quiz_id === q.id) })),
+    quizzes: (quizzes.data ?? []).map(q => ({ ...q, quiz_questions: [...q.quiz_questions].sort((a, b) => a.sort_order - b.sort_order), attempts: (attempts.data ?? []).filter(a => a.quiz_id === q.id).map(a=>({...a,score:a.score_exact??a.score})) })),
   };
 });
 

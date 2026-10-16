@@ -424,29 +424,68 @@ export type Database = {
           },
         ]
       }
+      payment_settings: {
+        Row: {
+          id: boolean
+          mode: string
+          updated_at: string
+        }
+        Insert: {
+          id?: boolean
+          mode?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          mode?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       payments: {
         Row: {
           amount_ngn: number
+          created_at: string
+          currency: string
           id: string
+          mode: string
           paid_at: string
           program_id: string
+          provider: string
+          provider_transaction_id: string | null
           status: string
+          tx_ref: string | null
+          updated_at: string
           user_id: string
         }
         Insert: {
           amount_ngn: number
+          created_at?: string
+          currency?: string
           id?: string
+          mode?: string
           paid_at?: string
           program_id: string
+          provider?: string
+          provider_transaction_id?: string | null
           status?: string
+          tx_ref?: string | null
+          updated_at?: string
           user_id: string
         }
         Update: {
           amount_ngn?: number
+          created_at?: string
+          currency?: string
           id?: string
+          mode?: string
           paid_at?: string
           program_id?: string
+          provider?: string
+          provider_transaction_id?: string | null
           status?: string
+          tx_ref?: string | null
+          updated_at?: string
           user_id?: string
         }
         Relationships: [
@@ -772,6 +811,7 @@ export type Database = {
         Args: { target_lesson: string }
         Returns: undefined
       }
+      current_payment_mode: { Args: never; Returns: string }
       delete_learner_program_progress: {
         Args: { target_program: string }
         Returns: undefined
@@ -808,6 +848,16 @@ export type Database = {
       schedule_academy_curriculum: {
         Args: { callback_secret: string }
         Returns: undefined
+      }
+      settle_flutterwave_payment: {
+        Args: {
+          outcome: string
+          target_tx_ref: string
+          transaction_id: string
+          verified_amount: number
+          verified_currency: string
+        }
+        Returns: string
       }
       start_academy_assessment: { Args: { target_quiz: string }; Returns: Json }
       store_curriculum_step: {

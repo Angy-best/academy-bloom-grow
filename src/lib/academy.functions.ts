@@ -30,6 +30,9 @@ export const getAcademyAccount=createServerFn({method:'GET'}).middleware([requir
   return {profile:profile.data,enrollments:enrollments.data,certificates:certificates.data,attempts:history.data as unknown as AttemptHistory[]};
 });
 export const enrollProgram=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>z.object({program_id:z.string().uuid()}).parse(input)).handler(async({data,context})=>{
+  const {data:program}=await context.supabase.from('programs').select('fee_ngn,catalog_section,published').eq('id',data.program_id).maybeSingle();
+  if(!program?.published)throw new Error('This certification is unavailable.');
+  if(program.fee_ngn>0||program.catalog_section==='featured')throw new Error('Complete payment to enroll in this certification.');
   const {error}=await context.supabase.from('enrollments').insert({user_id:context.userId,program_id:data.program_id});
   if(error&&error.code!=='23505')throw new Error('Unable to enroll in this certification.');
   return {success:true};

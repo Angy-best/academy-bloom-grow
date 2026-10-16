@@ -56,7 +56,7 @@ export const confirmCheckout = createServerFn({ method: 'POST' }).middleware([re
     // Closing checkout without paying leaves no provider transaction; treat the declared cancellation as cancelled.
     if (!verified && data.redirect_status === 'cancelled') outcome = 'cancelled';
     if (outcome === 'pending') return { status: 'pending' as const, program_id: pay.program_id };
-    const { data: settled, error } = await db.rpc('settle_flutterwave_payment', { target_tx_ref: data.tx_ref, outcome, verified_amount: verified?.amount ?? 0, verified_currency: verified?.currency ?? pay.currency, transaction_id: verified?.transactionId ?? null });
+    const { data: settled, error } = await db.rpc('settle_flutterwave_payment', { target_tx_ref: data.tx_ref, outcome, verified_amount: verified?.amount ?? 0, verified_currency: verified?.currency ?? pay.currency, transaction_id: verified?.transactionId ?? '' });
     if (error) { console.error('settle failed', error.message); throw new Error('Unable to confirm payment. Please try again.'); }
     return { status: settled as 'paid' | 'failed' | 'cancelled', program_id: pay.program_id };
   });

@@ -204,6 +204,13 @@
       "when": 1792138991774,
       "tag": "0028_flutterwave_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1792139853639,
+      "tag": "0029_flutterwave_access_guards",
+      "breakpoints": true
     }
   ]
 }

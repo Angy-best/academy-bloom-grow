@@ -267,6 +267,13 @@
       "when": 1792178377607,
       "tag": "0037_explicit_manual_score_precision",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1792178429364,
+      "tag": "0038_scoring_readonly_regression_access",
+      "breakpoints": true
     }
   ]
 }

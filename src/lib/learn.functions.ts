@@ -16,9 +16,21 @@ export const getCourseLessons = createServerFn({ method: 'GET' })
     if (!program) return null;
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const {data: mode}=await supabaseAdmin.rpc('current_payment_mode');
-    const { data: paid } = await supabaseAdmin.from('payments').select('id').eq('program_id', program.id).eq('user_id', context.userId).eq('status', 'paid').eq('mode',mode??'test').limit(1);
+    const { data: paid, error: paymentError } = await supabaseAdmin.from('payments').select('id').eq('program_id', program.id).eq('user_id', context.userId).eq('status', 'paid').eq('mode',mode??'test');
+    if (paymentError) throw new Error('Unable to confirm course access.');
+    const paymentIds = (paid ?? []).map(p => p.id);
+    let unusedPayment = false;
+    if (paymentIds.length) {
+      const [sessions, attempts] = await Promise.all([
+        supabaseAdmin.from('assessment_sessions').select('payment_id').in('payment_id', paymentIds),
+        supabaseAdmin.from('quiz_attempts').select('payment_id').in('payment_id', paymentIds),
+      ]);
+      if (sessions.error || attempts.error) throw new Error('Unable to confirm course access.');
+      const used = new Set([...(sessions.data ?? []), ...(attempts.data ?? [])].map(p => p.payment_id));
+      unusedPayment = paymentIds.some(id => !used.has(id));
+    }
     const {data:active}=await supabaseAdmin.from('assessment_sessions').select('id,quizzes!inner(program_id)').eq('user_id',context.userId).eq('quizzes.program_id',program.id).is('attempt_id',null).limit(1);
-    if (isCourseLocked(program.fee_ngn, (paid?.length ?? 0) > 0 || (active?.length??0)>0)) return { program, locked: true as const, modules: [], quizzes: [], completedLessons: [] as string[], completedModuleQuizzes: [] as string[], moduleQuizResults: [] as {quiz_id:string;score:number|null}[], attempts: [] as {quiz_id:string;score:number;passed:boolean}[] };
+    if (isCourseLocked(program.fee_ngn, unusedPayment || (active?.length??0)>0)) return { program, locked: true as const, modules: [], quizzes: [], completedLessons: [] as string[], completedModuleQuizzes: [] as string[], moduleQuizResults: [] as {quiz_id:string;score:number|null}[], attempts: [] as {quiz_id:string;score:number;passed:boolean}[] };
     const { data: mods, error: modErr } = await supabaseAdmin.from('course_modules').select('id,title,introduction,source_references,sort_order,course_lessons(id,title,content_type,body,file_path,file_name,sort_order)').eq('program_id', program.id).order('sort_order');
     if (modErr) throw new Error('Unable to load lessons.');
     const modules = await Promise.all((mods ?? []).map(async m => ({

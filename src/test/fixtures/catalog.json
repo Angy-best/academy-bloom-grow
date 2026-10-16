@@ -22,12 +22,7 @@
     "pass_score": 70,
     "distinction_score": 90,
     "eligible_countries": [
-      "Nigeria",
-      "Ghana",
-      "Kenya",
-      "South Africa",
-      "Egypt",
-      "Senegal"
+      "All African countries"
     ],
     "distinction_rewards": [
       "Full refund of the certification fee",
@@ -48,7 +43,7 @@
     "published": true,
     "sort_order": 2,
     "catalog_section": "certification",
-    "fee_ngn": 360000,
+    "fee_ngn": 160000,
     "rating": 4.0,
     "participant_count": 120,
     "participant_label": "120",
@@ -72,7 +67,7 @@
     "published": true,
     "sort_order": 3,
     "catalog_section": "certification",
-    "fee_ngn": 250000,
+    "fee_ngn": 150000,
     "rating": 4.9,
     "participant_count": 334,
     "participant_label": "334",
@@ -96,7 +91,7 @@
     "published": true,
     "sort_order": 4,
     "catalog_section": "certification",
-    "fee_ngn": 320000,
+    "fee_ngn": 180000,
     "rating": 4.5,
     "participant_count": 556,
     "participant_label": "556",

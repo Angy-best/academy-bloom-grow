@@ -1,0 +1,2 @@
+-- lovable-cron-fallback-reviewed: exams must auto-submit within a minute of the timer lapsing even when the learner never returns; this is genuinely time-based work with no event to hook, so a per-minute sweep is required. 1440 runs/day.
+SELECT cron.schedule('submit-expired-assessments','* * * * *',$$SELECT public.sweep_expired_assessments()$$);

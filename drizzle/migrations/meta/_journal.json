@@ -225,6 +225,20 @@
       "when": 1792173779011,
       "tag": "0031_partial_credit_multiple_choice",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1792175084363,
+      "tag": "0032_auto_submit_expired_assessments_cron",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1792175101673,
+      "tag": "0033_auto_submit_expired_assessments_functions",
+      "breakpoints": true
     }
   ]
 }

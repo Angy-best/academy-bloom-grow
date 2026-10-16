@@ -820,6 +820,15 @@ export type Database = {
         Args: { course_id: string }
         Returns: undefined
       }
+      finalize_academy_assessment: {
+        Args: {
+          answer_texts: string[]
+          answers: number[]
+          target_session: string
+          target_user: string
+        }
+        Returns: Json
+      }
       new_free_certificate_id: { Args: never; Returns: string }
       normalize_answer: { Args: { t: string }; Returns: string }
       professional_certificate_acronym: {
@@ -872,6 +881,7 @@ export type Database = {
         }
         Returns: Json
       }
+      sweep_expired_assessments: { Args: never; Returns: number }
       verify_academy_certificate: {
         Args: { lookup_id: string }
         Returns: {

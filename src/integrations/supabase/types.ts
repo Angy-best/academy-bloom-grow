@@ -881,6 +881,10 @@ export type Database = {
         }
         Returns: Json
       }
+      submit_expired_assessments_for: {
+        Args: { target_user: string }
+        Returns: number
+      }
       sweep_expired_assessments: { Args: never; Returns: number }
       verify_academy_certificate: {
         Args: { lookup_id: string }

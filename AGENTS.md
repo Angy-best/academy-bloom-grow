@@ -17,8 +17,6 @@
 - The admin console uses a shared username/password in server secrets with an encrypted session cookie; every admin server function checks that session before using the privileged client (admins are not learner accounts), and sign-in is throttled via a service-only attempts table.
 - Delete unpublished courses by tombstoning the catalog row through a service-only atomic function, preserving enrollments, exam history and certificate verification.
 - Score assessments and issue certificates in owner-authenticated atomic database functions with private answer snapshots; clients cannot supply scores, names or certificate identifiers. Module quiz percentages live in owner-scoped progress, excluded from final records.
-- Prepare free curricula one saved stage per explicit admin request, with leased single-flight processing; apart from the exam auto-submit sweep, no recurring schedules or polling may spend credits unattended.
-- Exam submission is finalized by the shared service-only finalize_academy_assessment function, called by both submit_academy_assessment and the per-minute sweep_expired_assessments pg_cron job that auto-submits lapsed paid/featured timers; keep both paths on that one function.
 - Render certificate previews/PNG downloads from the same vector artwork and semantic tokens, choosing free or professional module by identifier family; bundle certificate fonts and convert exported lettering to vector paths so PNG matches preview; issued identifiers stay stable, with legacy shapes validated before verification lookups.
 - Paid and featured programs are exam-only; atomic scoring includes every question with server-enforced result visibility, certificate release and retry eligibility. Account deletion re-verifies the password server-side.
 - Persist assessment answers and active-time budgets atomically with serialized saves and clock checkpoints; clock recovery is computed server-side (free: away time never counts; paid/featured: beyond a grace window); interruption recovery never starts a new attempt.
@@ -30,3 +28,5 @@
 - Render paid expert and featured honour badges from shared personalized vector artwork, deriving badge kind from released attempt category and score; reuse that kind in previews and exports.
 - Normalize authored numeric/option prefixes only in shared display helpers before adding UI numbering; keep exam-only summary values and My Learning removal eligibility in shared course rules.
 - Grant learner/public roles only privileges their policies need (none on answer/session/lesson/job tables; profile update phone-only) so policy mistakes can't expose answers.
+
+- Lapsed paid/featured exams are auto-submitted on demand by service-only submit_expired_assessments_for when the learner opens My Academy or a course; no cron, to conserve Cloud credits.

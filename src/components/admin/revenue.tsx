@@ -28,7 +28,7 @@ export function RevenuePanel() {
   const valid = range.from < range.to;
   const { data, isLoading } = useQuery({ queryKey: ['admin-revenue', range.from.toISOString(), range.to.toISOString()], queryFn: () => adminRevenue({ data: { from: range.from.toISOString(), to: range.to.toISOString() } }), enabled: valid });
   return <div className="space-y-8">
-    <header><p className="eyebrow">EARNINGS</p><h1 className="mt-3 text-3xl font-bold">Revenue</h1><p className="mt-2 text-sm text-muted-foreground">Online payments aren’t switched on yet, so revenue starts from ₦0 and grows once learners begin paying.</p></header>
+    <header><p className="eyebrow">EARNINGS</p><h1 className="mt-3 text-3xl font-bold">Revenue</h1><p className="mt-2 text-sm text-muted-foreground">Confirmed certification payments.</p></header>
     <div className="flex flex-wrap items-end gap-2">{periods.map(([id, label]) => <Button key={id} size="sm" variant={period === id ? 'default' : 'outline'} onClick={() => setPeriod(id)}>{label}</Button>)}
       {period === 'custom' && <div className="flex flex-wrap items-center gap-2 text-sm"><Input type="date" aria-label="From" value={custom.from} max={custom.to} onChange={e => setCustom({ ...custom, from: e.target.value })} className="w-auto" />to<Input type="date" aria-label="To" value={custom.to} min={custom.from} onChange={e => setCustom({ ...custom, to: e.target.value })} className="w-auto" /></div>}</div>
     <div className="border bg-card p-8"><p className="text-sm text-muted-foreground">Total revenue · {periods.find(p => p[0] === period)?.[1]}</p><p className="mt-2 text-4xl font-bold">{isLoading ? '…' : ngn(data?.total ?? 0)}</p></div>

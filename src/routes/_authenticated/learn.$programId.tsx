@@ -13,6 +13,7 @@ import { retryReady } from '@/lib/assessment-rules';
 import { contentLabel } from '@/lib/content-labels';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { LessonBody } from '@/components/academy/lesson-body';
+import { PaymentButton } from '@/components/academy/payment-button';
 
 const courseQuery = (programId: string) => queryOptions({ queryKey: ['course-lessons', programId], queryFn: () => getCourseLessons({ data: { programId } }) });
 
@@ -40,7 +41,7 @@ function Learn() {
     <p className="eyebrow mt-8">{data.program.certification_type}</p>
     <h1 className="mt-3 text-3xl font-bold sm:text-4xl">{data.program.title}</h1>
     <p className="mt-4 max-w-2xl text-muted-foreground">{data.program.description}</p>
-    {data.locked ? <div className="mt-10 border bg-card p-8 text-center"><Lock className="mx-auto text-primary" /><p className="mt-4 font-semibold">Complete payment to unlock this course.</p></div>
+    {data.locked ? <div className="mt-10 border bg-card p-8 text-center"><Lock className="mx-auto text-primary" /><p className="mt-4 font-semibold">Complete payment to unlock this course.</p><PaymentButton programId={programId} className="mt-5" label="Proceed to Payment"/></div>
       : !free ? <section className="mt-10 border-t py-8"><h2 className="text-2xl">Assessment</h2>{!assessment&&<div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-normal text-muted-foreground"><p className="flex items-center gap-2"><ListChecks size={16}/>Total Questions: {EXAM_ONLY_REQUIREMENTS.totalQuestions}</p><p className="flex items-center gap-2"><Target size={16}/>Passing Score: {EXAM_ONLY_REQUIREMENTS.passMark}%</p></div>}{assessment ? <AssessmentPanel key={assessment.session_id} assessment={assessment} proctored onDone={()=>{void qc.invalidateQueries({queryKey:['course-lessons',programId]});void qc.invalidateQueries({queryKey:['academy-account']});}}/> : examClosed ? <Button asChild variant="outline" className="mt-5"><Link to="/dashboard" search={{view:'certificates'}}>View result</Link></Button> : <Button className="mt-5" onClick={()=>setNotice(data.quizzes.find(q=>q.kind==='final')?.id??'not-ready')}>Take assessment</Button>}</section>
       : data.modules.length === 0 && data.quizzes.length === 0 ? <p className="mt-10 border bg-card p-8 text-center text-muted-foreground">Lessons for this course will appear here soon.</p>
       : <CourseStepper data={data} free={free} busy={busy} assessment={assessment} onDone={done} onBegin={begin} onNotice={setNotice} onAssessmentDone={()=>{void qc.invalidateQueries({queryKey:['course-lessons',programId]});void qc.invalidateQueries({queryKey:['academy-account']});}} onModuleComplete={()=>setAssessment(null)}/>}

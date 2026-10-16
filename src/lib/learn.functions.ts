@@ -14,9 +14,11 @@ export const getCourseLessons = createServerFn({ method: 'GET' })
     const { data: program, error } = await context.supabase.from('programs').select('id,title,description,fee_ngn,certification_type,catalog_section').eq('id', data.programId).eq('published', true).is('deleted_at', null).maybeSingle();
     if (error) throw new Error('Unable to load this course.');
     if (!program) return null;
-    const { data: paid } = await context.supabase.from('payments').select('id').eq('program_id', program.id).eq('user_id', context.userId).eq('status', 'paid').limit(1);
-    if (isCourseLocked(program.fee_ngn, (paid?.length ?? 0) > 0)) return { program, locked: true as const, modules: [], quizzes: [], completedLessons: [] as string[], completedModuleQuizzes: [] as string[], moduleQuizResults: [] as {quiz_id:string;score:number|null}[], attempts: [] as {quiz_id:string;score:number;passed:boolean}[] };
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const {data: mode}=await supabaseAdmin.rpc('current_payment_mode');
+    const { data: paid } = await supabaseAdmin.from('payments').select('id').eq('program_id', program.id).eq('user_id', context.userId).eq('status', 'paid').eq('mode',mode??'test').limit(1);
+    const {data:active}=await supabaseAdmin.from('assessment_sessions').select('id,quizzes!inner(program_id)').eq('user_id',context.userId).eq('quizzes.program_id',program.id).is('attempt_id',null).limit(1);
+    if (isCourseLocked(program.fee_ngn, (paid?.length ?? 0) > 0 || (active?.length??0)>0)) return { program, locked: true as const, modules: [], quizzes: [], completedLessons: [] as string[], completedModuleQuizzes: [] as string[], moduleQuizResults: [] as {quiz_id:string;score:number|null}[], attempts: [] as {quiz_id:string;score:number;passed:boolean}[] };
     const { data: mods, error: modErr } = await supabaseAdmin.from('course_modules').select('id,title,introduction,source_references,sort_order,course_lessons(id,title,content_type,body,file_path,file_name,sort_order)').eq('program_id', program.id).order('sort_order');
     if (modErr) throw new Error('Unable to load lessons.');
     const modules = await Promise.all((mods ?? []).map(async m => ({

@@ -15,6 +15,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedLearnProgramIdRouteImport } from './routes/_authenticated/learn.$programId'
+import { Route as AuthenticatedPaymentCompleteRouteImport } from './routes/_authenticated/payment.complete'
 import { Route as ApiPublicFlutterwaveWebhookRouteImport } from './routes/api/public/flutterwave-webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,6 +48,12 @@ const AuthenticatedLearnProgramIdRoute =
     path: '/learn/$programId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPaymentCompleteRoute =
+  AuthenticatedPaymentCompleteRouteImport.update({
+    id: '/payment/complete',
+    path: '/payment/complete',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiPublicFlutterwaveWebhookRoute =
   ApiPublicFlutterwaveWebhookRouteImport.update({
     id: '/api/public/flutterwave-webhook',
@@ -60,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/learn/$programId': typeof AuthenticatedLearnProgramIdRoute
+  '/payment/complete': typeof AuthenticatedPaymentCompleteRoute
   '/api/public/flutterwave-webhook': typeof ApiPublicFlutterwaveWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -68,6 +76,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/learn/$programId': typeof AuthenticatedLearnProgramIdRoute
+  '/payment/complete': typeof AuthenticatedPaymentCompleteRoute
   '/api/public/flutterwave-webhook': typeof ApiPublicFlutterwaveWebhookRoute
 }
 export interface FileRoutesById {
@@ -78,6 +87,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/learn/$programId': typeof AuthenticatedLearnProgramIdRoute
+  '/_authenticated/payment/complete': typeof AuthenticatedPaymentCompleteRoute
   '/api/public/flutterwave-webhook': typeof ApiPublicFlutterwaveWebhookRoute
 }
 export interface FileRouteTypes {
@@ -88,6 +98,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/learn/$programId'
+    | '/payment/complete'
     | '/api/public/flutterwave-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -96,6 +107,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/learn/$programId'
+    | '/payment/complete'
     | '/api/public/flutterwave-webhook'
   id:
     | '__root__'
@@ -105,6 +117,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/dashboard'
     | '/_authenticated/learn/$programId'
+    | '/_authenticated/payment/complete'
     | '/api/public/flutterwave-webhook'
   fileRoutesById: FileRoutesById
 }
@@ -160,6 +173,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLearnProgramIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/payment/complete': {
+      id: '/_authenticated/payment/complete'
+      path: '/payment/complete'
+      fullPath: '/payment/complete'
+      preLoaderRoute: typeof AuthenticatedPaymentCompleteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/flutterwave-webhook': {
       id: '/api/public/flutterwave-webhook'
       path: '/api/public/flutterwave-webhook'
@@ -173,11 +193,13 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedLearnProgramIdRoute: typeof AuthenticatedLearnProgramIdRoute
+  AuthenticatedPaymentCompleteRoute: typeof AuthenticatedPaymentCompleteRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedLearnProgramIdRoute: AuthenticatedLearnProgramIdRoute,
+  AuthenticatedPaymentCompleteRoute: AuthenticatedPaymentCompleteRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

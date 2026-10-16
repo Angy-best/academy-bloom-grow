@@ -632,6 +632,7 @@ export type Database = {
           result_available_at: string
           retry_at: string | null
           score: number
+          score_exact: number | null
           user_id: string
         }
         Insert: {
@@ -646,6 +647,7 @@ export type Database = {
           result_available_at?: string
           retry_at?: string | null
           score: number
+          score_exact?: number | null
           user_id: string
         }
         Update: {
@@ -660,6 +662,7 @@ export type Database = {
           result_available_at?: string
           retry_at?: string | null
           score?: number
+          score_exact?: number | null
           user_id?: string
         }
         Relationships: [
@@ -831,6 +834,7 @@ export type Database = {
       }
       new_free_certificate_id: { Args: never; Returns: string }
       normalize_answer: { Args: { t: string }; Returns: string }
+      paper_layout_47: { Args: { questions: Json }; Returns: boolean }
       professional_certificate_acronym: {
         Args: { section: string; title: string }
         Returns: string
@@ -854,9 +858,22 @@ export type Database = {
         }
         Returns: Json
       }
+      scaled_47_score: {
+        Args: { earned: number; manual_raw?: number }
+        Returns: number
+      }
       schedule_academy_curriculum: {
         Args: { callback_secret: string }
         Returns: undefined
+      }
+      score_47_snapshot: {
+        Args: {
+          answers: number[]
+          manual_raw?: number
+          questions: Json
+          texts: string[]
+        }
+        Returns: number
       }
       settle_flutterwave_payment: {
         Args: {

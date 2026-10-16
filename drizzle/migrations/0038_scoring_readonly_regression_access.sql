@@ -1,0 +1,1 @@
+GRANT EXECUTE ON FUNCTION public.scaled_47_score(numeric,numeric), public.paper_layout_47(jsonb), public.score_47_snapshot(jsonb,integer[],text[],numeric) TO supabase_read_only_user;

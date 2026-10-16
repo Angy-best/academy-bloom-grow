@@ -1,0 +1,1 @@
+GRANT EXECUTE ON FUNCTION public.normalize_answer(text) TO supabase_read_only_user;

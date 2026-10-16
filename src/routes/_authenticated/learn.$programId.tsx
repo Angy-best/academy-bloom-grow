@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/compone
 import { AssessmentNotice } from '@/components/academy/assessment-notice';
 import { AssessmentPanel } from '@/components/academy/assessment';
 import { academyHead, accountQuery } from '@/lib/academy-queries';
-import { retryReady } from '@/lib/assessment-rules';
+import { retryReady, displayDate } from '@/lib/assessment-rules';
 import { contentLabel } from '@/lib/content-labels';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { LessonBody } from '@/components/academy/lesson-body';

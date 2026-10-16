@@ -33,11 +33,11 @@ export type VerifiedTransaction = { outcome: VerifiedOutcome; amount: number; cu
 /** Maps a provider transaction to our outcome. Amount, currency and reference must match before it counts as paid. */
 export function classifyTransaction(data: { status?: string; amount?: number; charged_amount?: number; currency?: string; tx_ref?: string; id?: number | string } | null | undefined, expected: { txRef: string; amount: number; currency: string }): VerifiedTransaction {
   const status = String(data?.status ?? '').toLowerCase();
-  const amount = Math.floor(Number(data?.amount ?? 0));
+  const amount = Number(data?.amount ?? 0);
   const currency = String(data?.currency ?? '');
   const txRef = String(data?.tx_ref ?? '');
   const transactionId = data?.id != null ? String(data.id) : null;
-  const matches = txRef === expected.txRef && currency === expected.currency && amount >= expected.amount && !!transactionId;
+  const matches = txRef === expected.txRef && currency === expected.currency && amount === expected.amount && !!transactionId && /^\d{1,20}$/.test(transactionId);
   let outcome: VerifiedOutcome = 'pending';
   if (status === 'successful') outcome = matches ? 'paid' : 'failed';
   else if (status === 'failed') outcome = 'failed';

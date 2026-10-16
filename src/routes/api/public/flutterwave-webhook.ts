@@ -21,7 +21,7 @@ export const Route = createFileRoute('/api/public/flutterwave-webhook')({
     // Never trust the payload; confirm directly with Flutterwave.
     const v = await verifyTransaction(mode, { txRef, amount: pay.amount_ngn, currency: pay.currency }, id);
     if (!v || v.outcome === 'pending') return new Response('ok');
-    const { error } = await supabaseAdmin.rpc('settle_flutterwave_payment', { target_tx_ref: txRef, outcome: v.outcome, verified_amount: v.amount, verified_currency: v.currency, transaction_id: v.transactionId as string });
+    const { error } = await supabaseAdmin.rpc('settle_flutterwave_payment', { target_tx_ref: txRef, outcome: v.outcome, verified_amount: v.amount, verified_currency: v.currency, transaction_id: v.transactionId ?? '' });
     if (error) { console.error('webhook settle failed', error.message); return new Response('retry', { status: 500 }); }
     return new Response('ok');
   } } },

@@ -5,6 +5,10 @@ const ok = { status: 'successful', amount: 160000, currency: 'NGN', tx_ref: expe
 describe('Flutterwave verification', () => {
   it('grants payment only for a successful matching transaction', () => expect(classifyTransaction(ok, expected).outcome).toBe('paid'));
   it('rejects a successful transaction below the certification price', () => expect(classifyTransaction({ ...ok, amount: 159999 }, expected).outcome).toBe('failed'));
+  it('requires the exact price, not a rounded or higher amount', () => {
+    expect(classifyTransaction({ ...ok, amount: 160000.5 }, expected).outcome).toBe('failed');
+    expect(classifyTransaction({ ...ok, amount: 160001 }, expected).outcome).toBe('failed');
+  });
   it('rejects another currency', () => expect(classifyTransaction({ ...ok, currency: 'USD' }, expected).outcome).toBe('failed'));
   it('rejects another reference', () => expect(classifyTransaction({ ...ok, tx_ref: 'SCA-other' }, expected).outcome).toBe('failed'));
   it('requires a provider transaction id before granting access', () => expect(classifyTransaction({ ...ok, id: undefined }, expected).outcome).toBe('failed'));

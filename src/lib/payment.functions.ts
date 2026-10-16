@@ -23,15 +23,15 @@ export const startCheckout = createServerFn({ method: 'POST' }).middleware([requ
       db.from('payments').select('id').eq('user_id', context.userId).eq('program_id', program.id).eq('status', 'paid').eq('mode', mode),
       context.supabase.rpc('academy_attempt_history'),
     ]);
+    const mine = ((history ?? []) as unknown as AttemptHistory[]).filter(a => a.program_id === program.id);
+    const act = certificationAction(program.catalog_section === 'featured' ? 'featured' : 'paid', mine);
+    if (act && (act.kind === 'passed' || act.kind === 'awaiting' || !act.ready)) throw new Error('This certification is not available to retake yet.');
     const ids = (paid ?? []).map(p => p.id);
     if (ids.length) {
       const [{ data: s }, { data: a }] = await Promise.all([db.from('assessment_sessions').select('payment_id').in('payment_id', ids), db.from('quiz_attempts').select('payment_id').in('payment_id', ids)]);
       const used = new Set([...(s ?? []), ...(a ?? [])].map(r => r.payment_id));
       if (ids.some(id => !used.has(id))) return { alreadyPaid: true as const, link: null };
     }
-    const mine = ((history ?? []) as unknown as AttemptHistory[]).filter(a => a.program_id === program.id);
-    const act = certificationAction(program.catalog_section === 'featured' ? 'featured' : 'paid', mine);
-    if (act && (act.kind === 'passed' || act.kind === 'awaiting' || !act.ready)) throw new Error('This certification is not available to retake yet.');
     const { data: profile } = await context.supabase.from('profiles').select('first_name,last_name,email,phone').eq('id', context.userId).single();
     if (!profile) throw new Error('Unable to load your account.');
     const txRef = `SCA-${crypto.randomUUID()}`;
@@ -56,7 +56,7 @@ export const confirmCheckout = createServerFn({ method: 'POST' }).middleware([re
     // Closing checkout without paying leaves no provider transaction; treat the declared cancellation as cancelled.
     if (!verified && data.redirect_status === 'cancelled') outcome = 'cancelled';
     if (outcome === 'pending') return { status: 'pending' as const, program_id: pay.program_id };
-    const { data: settled, error } = await db.rpc('settle_flutterwave_payment', { target_tx_ref: data.tx_ref, outcome, verified_amount: verified?.amount ?? 0, verified_currency: verified?.currency ?? pay.currency, transaction_id: (verified?.transactionId ?? null) as string });
+    const { data: settled, error } = await db.rpc('settle_flutterwave_payment', { target_tx_ref: data.tx_ref, outcome, verified_amount: verified?.amount ?? 0, verified_currency: verified?.currency ?? pay.currency, transaction_id: verified?.transactionId ?? '' });
     if (error) { console.error('settle failed', error.message); throw new Error('Unable to confirm payment. Please try again.'); }
     return { status: settled as 'paid' | 'failed' | 'cancelled', program_id: pay.program_id };
   });

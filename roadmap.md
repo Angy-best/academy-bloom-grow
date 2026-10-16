@@ -1,4 +1,7 @@
 # Academy roadmap
+- [ ] Connect Flutterwave hosted checkout, verified payment access and retakes in test mode.
+- [ ] Implement authenticated webhooks; confirm public-key requirements and request test/live webhook hashes after endpoint setup.
+- [ ] Test success, failure, cancellation and pending outcomes; report real-provider verification limits and manual Flutterwave setup.
 - [x] Expand all 25 Entrepreneurship and 25 Cybersecurity lessons and enrich all 25 Executive Leadership lessons with structured subject-specific content; signed-in lesson views verified.
 - [x] Reset only the current learner’s paid/featured certification records for testing; catalog shows Explore Certification and free enrollment, attempt and lesson-progress counts remain unchanged.
 - [x] Show paid/featured assessment totals and 70% passing score, remove their My Learning delete controls, and update enrollment copy; signed-in screens verified and 44 rule tests passed.

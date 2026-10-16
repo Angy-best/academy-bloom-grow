@@ -11,7 +11,7 @@ describe('Flutterwave verification', () => {
   });
   it('rejects another currency', () => expect(classifyTransaction({ ...ok, currency: 'USD' }, expected).outcome).toBe('failed'));
   it('rejects another reference', () => expect(classifyTransaction({ ...ok, tx_ref: 'SCA-other' }, expected).outcome).toBe('failed'));
-  it('requires a provider transaction id before granting access', () => expect(classifyTransaction({ ...ok, id: undefined }, expected).outcome).toBe('failed'));
+  it('requires a provider transaction id before granting access', () => expect(classifyTransaction((({ id: _id, ...rest }) => rest)(ok), expected).outcome).toBe('failed'));
   it('records failed payments', () => expect(classifyTransaction({ ...ok, status: 'failed' }, expected).outcome).toBe('failed'));
   it('records cancelled payments', () => expect(classifyTransaction({ ...ok, status: 'cancelled' }, expected).outcome).toBe('cancelled'));
   it('does not grant pending payments', () => expect(classifyTransaction({ ...ok, status: 'pending' }, expected).outcome).toBe('pending'));

@@ -1,7 +1,7 @@
 # Academy roadmap
 - [x] Connect Flutterwave hosted checkout, verified payment access and retakes; server-side safeguards tested.
 - [x] Implement signed test/live webhooks; webhook hashes saved and forged events rejected. Public key is not needed.
-- [ ] Complete live Flutterwave test-mode checkout — blocked because Flutterwave rejects the saved test secret key. Verified success, failure, cancellation and pending outcomes with rolled-back database checks.
+- [ ] Complete live Flutterwave test-mode checkout — updated test key creates checkout successfully, but Flutterwave’s test checkout returns 503 Service Temporarily Unavailable. Verified success, failure, cancellation and pending outcomes with rolled-back database checks.
 - [x] Expand all 25 Entrepreneurship and 25 Cybersecurity lessons and enrich all 25 Executive Leadership lessons with structured subject-specific content; signed-in lesson views verified.
 - [x] Reset only the current learner’s paid/featured certification records for testing; catalog shows Explore Certification and free enrollment, attempt and lesson-progress counts remain unchanged.
 - [x] Show paid/featured assessment totals and 70% passing score, remove their My Learning delete controls, and update enrollment copy; signed-in screens verified and 44 rule tests passed.

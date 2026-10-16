@@ -211,6 +211,13 @@
       "when": 1792139853639,
       "tag": "0029_flutterwave_access_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1792140145639,
+      "tag": "0030_flutterwave_exact_settlement",
+      "breakpoints": true
     }
   ]
 }

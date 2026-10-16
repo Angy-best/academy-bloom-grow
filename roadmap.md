@@ -1,57 +1,7 @@
-# Academy roadmap
-- [x] Connect Flutterwave hosted checkout, verified payment access and retakes; server-side safeguards tested.
-- [x] Implement signed test/live webhooks; webhook hashes saved and forged events rejected. Public key is not needed.
-- [ ] Complete live Flutterwave test-mode checkout — updated test key creates checkout successfully, but Flutterwave’s test checkout returns 503 Service Temporarily Unavailable. Verified success, failure, cancellation and pending outcomes with rolled-back database checks.
-- [x] Expand all 25 Entrepreneurship and 25 Cybersecurity lessons and enrich all 25 Executive Leadership lessons with structured subject-specific content; signed-in lesson views verified.
-- [x] Reset only the current learner’s paid/featured certification records for testing; catalog shows Explore Certification and free enrollment, attempt and lesson-progress counts remain unchanged.
-- [x] Show paid/featured assessment totals and 70% passing score, remove their My Learning delete controls, and update enrollment copy; signed-in screens verified and 44 rule tests passed.
-- [x] Restore released featured pass certificates using the paid professional artwork; aligned the existing test certificate release with its already-released result and verified signed-in display.
-- [x] Add personalized gold SCA Badge of Honour alongside featured certificates only above 90%, with View, Download and Share; boundary tests, desktop/mobile views, PNG download and image-sharing handoff passed. Physical phone sharing menu remains device-dependent.
-- [x] Enlarge and green the free certificate seal and labels; increase EXPERT lettering and add badge View; signed-in badge/free certificate previews fit the desktop screen without scrolling and PNG downloads verified.
-- [x] Adjust paid badge with bold white EXPERT, separated CERTIFIED/tick, beside certificate at half its display width.
-- [x] Apply the newly supplied reference layout to free certificates with Academy branding, normal details and no signature; earned preview and PNG download verified.
-- [x] Place compact badge download/share controls directly under the badge; mobile placement and badge download verified.
-- [x] Fix device certificate downloads and native sharing; signed-in free/professional PNG downloads and file sharing handoff verified with live tap activation. Physical phone sharing menu remains device-dependent.
-- [x] Remove repeated numbering throughout learner and admin lesson/quiz/exam displays through shared display normalization; completed-course contents and lesson heading browser-verified.
-- [x] Refine free certificate layout and authority, omit preview URL and right seal, and use small thumbnails with full View; image and desktop/phone displays visually checked.
-- [x] Add earned paid-only badges with device download and sharing; CHTP badge image/download/sharing verified and all eligibility tests passed.
-- [x] Refine certificate logo, one-line Academy name, spacing and continuous perimeter; preview/download checked.
-- [x] Correct paid/featured ID acronyms, current year and shared assessment serial starting at 001112; database assertions passed, corrected CHTP ID and legacy verification link checked.
-- [x] Refine paid/featured certificate borders and typography, including CHTP; update both result messages; CHTP preview and PNG export visually checked.
-- [x] Refine professional certificate typography, balanced composition and spacing without signatures; signed-in CHTP preview and PNG visually verified.
-- [x] Distinguish invalid verification code formats from correctly formatted missing certificates using requested messages; both messages and issued certificate lookup browser-verified; validation tests passed.
-- [x] Replace logo across site/footer/certificates and remove Terms and Conditions apply.
-- [x] Add red assessment notice and featured post-submission benefits notice.
-- [x] Add durable answer autosave, interruption resume, countdown and numbered question navigation with confirmed submission.
-- [x] Implement 3-day paid/featured result release, immediate free results, full-question scoring and retake windows (free 2 weeks, paid 4 weeks, featured 1 week).
-- [x] Add result/certificate attempt history and share actions in My Certificates; verified second trial and professional certificate PNG download.
-- [x] Activate payment-required paid/featured attempts and retakes.
-- [ ] Connect external AI monitoring — waiting for collaboration guidelines; requested notice retained, no AI/camera service activated.
-- [x] Add featured-only observed interruption counts and informational suspicious flags to admin learners.
-- [x] Test timing, scores, certificate eligibility, result release and retake rules; verified signed-in submission, hidden/released results, retry rejection, second trial, and downloaded logo artwork; temporary checks removed.
-- [x] Save quiz percentages for revisiting only their quiz page, excluded from admin exam records; submitted result survived navigation and reload.
-- [x] Show paid/featured notices before questions, including assessments not ready; enrolled catalog selection navigated to My Learning.
-- [x] Add browser-only question copy deterrence and admin learner group counts; group rules tested.
-- [x] Update featured wording, device reward and distinction deadline; saved catalog values verified.
-- [x] Use new numeric free certificate IDs and a separate white professional certificate design without QR codes; numeric format and certificate appearance checked.
-- [x] Make course contents a left-side collapsible panel on mobile and desktop.
-- [x] Prevent signed-in header states from showing Log In or Sign Up.
-- [x] Add confirmed per-program removal from My Learning with all course progress deleted.
-- [x] Land learners on Available Certifications before enrolment and My Learning once a course is started; Log Out moved into Profile — verified with a signed-up learner account.
-- [x] Remove recurring checks and limit curriculum generation to explicit requests with saved progress; idle admin check made zero recurring requests.
-- [x] Add unpublished-course deletion with confirmation and server-side safeguards; published deletion rejected.
-- [x] Add title-specific free-course preparation, module quizzes and final exams; leadership course has 5 modules, 25 lessons, five quizzes and 50 final questions.
-- [x] Reveal branded certificates at 70% with unique IDs, scores, verification and downloads.
-- [x] Verify admin deletion and learner pass/fail flows; 68% failed, 70% issued and downloaded a verified certificate.
-- [ ] Prepare remaining four free curricula — intentionally waiting for explicit admin preparation requests to avoid unattended AI spending.
-- [x] Replace placeholder catalog with the nine supplied offerings and persist fees, ratings, sections and featured requirements.
-- [x] Add stable All/Free/Paid dashboard filtering and three catalog sections.
-- [x] Test catalog values, filters and qualification boundaries; shared public catalog and selected-program flow verified with 29 passing tests.
-- [x] Create public certification catalog with provisional design and sample programs.
-- [x] Apply uploaded reference styling across public, account and private Academy screens; public/account desktop and mobile display verified.
-- [x] Visually check signed-in learner styling with a temporary Academy account; account removed after testing.
-- [x] Connect Cloud, accounts, profiles and selected-program enrollment.
-- [x] Create signed-in sidebar views and profile settings.
-- [x] Create public certificate verification and earned-certificate actions.
-- [x] Test key rules, public verification, and signed-in enrollment/profile flow.
-- [x] Supply original leadership learning materials and automatic certificate issuance; paid and featured learning specifications remain outside this request.- [x] Timer grace rules, expiry notice, country/phone signup, admin per-certification results with editable unreleased scores, featured pass messages
+# Current tasks
+- [ ] Show "Continue Assessment" button when an active in-progress session exists (time still running)
+- [ ] Verify 3-day result release works without admin score edit (bonus Q48-50 untouched = no edit)
+- [ ] Unpublished course: remove from Available Certifications AND My Learning entirely (no "Academy Certification" tombstone)
+- [ ] Multi-select partial credit: 1/n per correct option; apply to all courses; recompute user's Critical Thinking score
+- [ ] Auto-submit when time fully lapses (incl. 20-min grace) without user returning; "Assessment submitted" button + red notice, then "View Result"
+- [ ] Report whether Flutterwave test mode works

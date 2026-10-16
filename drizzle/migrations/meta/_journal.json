@@ -218,6 +218,13 @@
       "when": 1792140145639,
       "tag": "0030_flutterwave_exact_settlement",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1792173779011,
+      "tag": "0031_partial_credit_multiple_choice",
+      "breakpoints": true
     }
   ]
 }

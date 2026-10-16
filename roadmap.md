@@ -1,4 +1,5 @@
 # Current tasks
+- [ ] Correct Critical Thinking to 47 one-mark automatic questions scaled to 88%, preserve certificates and recalculate assessment displays
 - [x] "Continue Assessment" button when an active session exists
 - [x] Confirmed 3-day result release is automatic, no admin edit needed
 - [x] Unpublished courses removed from My Learning (no tombstone)

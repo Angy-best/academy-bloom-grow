@@ -24,7 +24,7 @@ export async function createHostedCheckout(mode: PaymentMode, input: { txRef: st
     meta: { program_id: input.programId, user_id: input.userId },
   }) });
   const link = (r.body?.data as { link?: string } | undefined)?.link;
-  if (!r.ok || !link) { console.error('Flutterwave checkout failed', r.status, r.body?.message); throw new Error('Unable to open payment checkout. Please try again.'); }
+  if (!r.ok || !link) { console.error('Flutterwave checkout failed', r.status); throw new Error('Unable to open payment checkout. Please try again.'); }
   return link;
 }
 
@@ -33,11 +33,11 @@ export type VerifiedTransaction = { outcome: VerifiedOutcome; amount: number; cu
 /** Maps a provider transaction to our outcome. Amount, currency and reference must match before it counts as paid. */
 export function classifyTransaction(data: { status?: string; amount?: number; charged_amount?: number; currency?: string; tx_ref?: string; id?: number | string } | null | undefined, expected: { txRef: string; amount: number; currency: string }): VerifiedTransaction {
   const status = String(data?.status ?? '').toLowerCase();
-  const amount = Math.floor(Number(data?.amount ?? 0));
+  const amount = Number(data?.amount ?? 0);
   const currency = String(data?.currency ?? '');
   const txRef = String(data?.tx_ref ?? '');
   const transactionId = data?.id != null ? String(data.id) : null;
-  const matches = txRef === expected.txRef && currency === expected.currency && amount >= expected.amount;
+  const matches = txRef === expected.txRef && currency === expected.currency && amount === expected.amount && !!transactionId && /^\d{1,20}$/.test(transactionId);
   let outcome: VerifiedOutcome = 'pending';
   if (status === 'successful') outcome = matches ? 'paid' : 'failed';
   else if (status === 'failed') outcome = 'failed';
@@ -48,7 +48,7 @@ export function classifyTransaction(data: { status?: string; amount?: number; ch
 export async function verifyTransaction(mode: PaymentMode, expected: { txRef: string; amount: number; currency: string }, transactionId?: string | null) {
   const path = transactionId && /^\d{1,20}$/.test(transactionId) ? `/transactions/${transactionId}/verify` : `/transactions/verify_by_reference?tx_ref=${encodeURIComponent(expected.txRef)}`;
   const r = await call(mode, path);
-  if (!r.ok) return null;
+  if (!r.ok) { if (r.status >= 500) throw new Error('Payment verification is temporarily unavailable.'); return null; }
   return classifyTransaction(r.body?.data as Parameters<typeof classifyTransaction>[0], expected);
 }
 

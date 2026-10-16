@@ -1,7 +1,7 @@
 # Academy roadmap
-- [ ] Connect Flutterwave hosted checkout, verified payment access and retakes in test mode.
-- [ ] Implement authenticated webhooks; confirm public-key requirements and request test/live webhook hashes after endpoint setup.
-- [ ] Test success, failure, cancellation and pending outcomes; report real-provider verification limits and manual Flutterwave setup.
+- [x] Connect Flutterwave hosted checkout, verified payment access and retakes; server-side safeguards tested.
+- [x] Implement signed test/live webhooks; webhook hashes saved and forged events rejected. Public key is not needed.
+- [ ] Complete live Flutterwave test-mode checkout — blocked because Flutterwave rejects the saved test secret key. Verified success, failure, cancellation and pending outcomes with rolled-back database checks.
 - [x] Expand all 25 Entrepreneurship and 25 Cybersecurity lessons and enrich all 25 Executive Leadership lessons with structured subject-specific content; signed-in lesson views verified.
 - [x] Reset only the current learner’s paid/featured certification records for testing; catalog shows Explore Certification and free enrollment, attempt and lesson-progress counts remain unchanged.
 - [x] Show paid/featured assessment totals and 70% passing score, remove their My Learning delete controls, and update enrollment copy; signed-in screens verified and 44 rule tests passed.
@@ -25,7 +25,7 @@
 - [x] Add durable answer autosave, interruption resume, countdown and numbered question navigation with confirmed submission.
 - [x] Implement 3-day paid/featured result release, immediate free results, full-question scoring and retake windows (free 2 weeks, paid 4 weeks, featured 1 week).
 - [x] Add result/certificate attempt history and share actions in My Certificates; verified second trial and professional certificate PNG download.
-- [ ] Activate payment-required paid/featured attempts and retakes — waiting for user payment guidelines; payment reservation checks are prepared but disabled.
+- [x] Activate payment-required paid/featured attempts and retakes.
 - [ ] Connect external AI monitoring — waiting for collaboration guidelines; requested notice retained, no AI/camera service activated.
 - [x] Add featured-only observed interruption counts and informational suspicious flags to admin learners.
 - [x] Test timing, scores, certificate eligibility, result release and retake rules; verified signed-in submission, hidden/released results, retry rejection, second trial, and downloaded logo artwork; temporary checks removed.

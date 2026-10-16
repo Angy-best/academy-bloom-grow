@@ -1,15 +1,17 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
-import { verifyTransaction, webhookMode } from '@/lib/flutterwave.server';
 
 const event = z.object({ data: z.object({ id: z.union([z.number(), z.string()]).optional(), tx_ref: z.string().max(80).optional() }).passthrough() }).passthrough();
 
 export const Route = createFileRoute('/api/public/flutterwave-webhook')({
   server: { handlers: { POST: async ({ request }) => {
+    const { verifyTransaction, webhookMode } = await import('@/lib/flutterwave.server');
     const raw = await request.text();
     const mode = webhookMode(request.headers, raw);
     if (!mode) return new Response('Invalid signature', { status: 401 });
-    const parsed = event.safeParse(JSON.parse(raw || '{}'));
+    let body: unknown;
+    try { body = JSON.parse(raw || '{}'); } catch { return new Response('Invalid payload', {status:400}); }
+    const parsed = event.safeParse(body);
     const txRef = parsed.success ? parsed.data.data.tx_ref : undefined;
     if (!txRef || !/^SCA-[0-9a-f-]{36}$/.test(txRef)) return new Response('ignored');
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');

@@ -8,6 +8,7 @@ import type { Tables } from '@/integrations/supabase/types';
 import { Rating } from './rating';
 import { formatFee } from '@/lib/catalog-rules';
 import { useState } from 'react';
+import { PaymentButton } from './payment-button';
 import { certificationAction,type AttemptHistory } from '@/lib/assessment-rules';
 export type Program=Tables<'programs'>&{exam_minutes?:number|null};
 export const isExamOnly=(p:Program)=>p.catalog_section==='featured'||p.fee_ngn>0;
@@ -28,7 +29,7 @@ export function ProgramAction({program,onEnroll,enrolled=false,attempts=[]}:{pro
   if(act.kind==='max')return <Button asChild variant="outline" className={cls}><Link to="/dashboard" search={{view:'certificates'}}>Maximum 2 attempts used<ArrowUpRight/></Link></Button>;
   const label=act.kind==='retry'?'Retry':'Take Certification again';
   if(act.ready&&category==='free')return <><Button className={cls} disabled={busy} onClick={async()=>{setBusy(true);setErr('');try{await restartFreeCourse({data:{program_id:program.id}});await qc.invalidateQueries();navigate({to:'/learn/$programId',params:{programId:program.id}});}catch(e){setErr(e instanceof Error?e.message:'Unable to restart.');}finally{setBusy(false);}}}>{busy?'Restarting…':label}<ArrowUpRight/></Button>{err&&<p role="alert" className="mt-2 text-xs text-destructive">{err}</p>}</>;
-  if(act.ready)return <Button asChild className={cls}><Link to="/learn/$programId" params={{programId:program.id}}>{label}<ArrowUpRight/></Link></Button>;
+   if(act.ready)return <PaymentButton programId={program.id} label={label} className={cls}/>;
   return <><Button variant="outline" className={cls} onClick={()=>setWait(true)}>{label}<ArrowUpRight/></Button><RetryWaitDialog open={wait} onOpenChange={setWait} category={category} retryAt={act.retry_at}/></>;
  }
  return onEnroll?<Button variant="outline" className={cls} onClick={()=>onEnroll(program)}>{enrolled?'Go to My Learning':'Explore Certification'}<ArrowUpRight/></Button>:<Button asChild variant="outline" className={cls}><Link to="/auth" search={{mode:'login',program:program.id}}>Explore Certification<ArrowUpRight/></Link></Button>;

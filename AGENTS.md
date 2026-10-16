@@ -36,3 +36,4 @@
 - Normalize authored numeric/option prefixes only in shared display helpers before adding UI numbering; this prevents learner/admin duplicates without altering saved assessment answers.
 - Keep exam-only summary values and My Learning removal eligibility in shared course rules so enrolled screens and enrollment details use consistent requirements.
 - Grant learner/public roles only privileges their policies need (none on answer/session/lesson/job tables; profile update phone-only) so policy mistakes can't expose answers; admin sign-in is throttled via a service-only attempts table.
+- Exam submission is finalized by the shared service-only finalize_academy_assessment function, called both by submit_academy_assessment and the per-minute sweep_expired_assessments pg_cron job that auto-submits lapsed paid/featured timers; keep both paths on that one function.

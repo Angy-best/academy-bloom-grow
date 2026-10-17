@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { isAnswered, toggleOption, type Assessment } from '@/lib/free-course-rules';
-import type { AssessmentResult } from '@/lib/assessment-rules';
+import { roundScore, type AssessmentResult } from '@/lib/assessment-rules';
 import { submitAssessment, saveAssessmentAnswers } from '@/lib/learn.functions';
 import { AssessmentResultView } from './assessment-result';
 import { contentLabel, optionLabel } from '@/lib/content-labels';
@@ -59,7 +59,7 @@ export function AssessmentPanel({assessment,onDone,proctored=false}:{assessment:
  },[remaining,result]);
  const question=assessment.questions[index];
  const qtype=question?.qtype??'single';
- if(result)return assessment.kind==='module'?<p role="status" className="py-5 text-3xl font-bold">{result.score}%</p>:<AssessmentResultView result={result} expired={expired}/>;
+ if(result)return assessment.kind==='module'?<p role="status" className="py-5 text-3xl font-bold">{roundScore(result.score)}%</p>:<AssessmentResultView result={result} expired={expired}/>;
  return <section className="mt-6" aria-label={assessment.title}>
   <header className="sticky top-0 z-20 mb-6 flex flex-wrap items-center justify-between gap-3 border-y bg-background py-4"><span role="status" className={`flex items-center gap-2 text-sm ${saveStatus==='Answer saved'?'text-success':'text-destructive'}`}><CircleCheck size={17}/>{saveStatus}</span><span className="flex items-center gap-2 text-sm"><Clock size={17}/>{remaining===null?'No time limit':`${Math.floor(remaining/60)}:${String(remaining%60).padStart(2,'0')}`}</span></header>
   {offline&&<p className="mb-4 text-sm text-destructive">Your connection was interrupted. Reconnect to save your answers to your account.</p>}

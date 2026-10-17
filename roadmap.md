@@ -1,4 +1,5 @@
 # Current tasks
+- [x] Round all learner and admin score displays to whole percentages; preserve exact marking and existing records. Verified signed-in My Certificates and rounding/eligibility tests.
 - [x] Reset Ini's paid/featured test records; verified Critical Thinking and CHTP show Take assessment with complimentary access, CPPM/CFPA are unenrolled, and all four have no results or certificates.
 - [x] Correct Critical Thinking to 47 one-mark automatic questions scaled to 88%, preserve certificates and recalculate assessment displays; 52 tests passed and admin reads 84.88%
 - [x] "Continue Assessment" button when an active session exists

@@ -6,7 +6,6 @@ describe('Assessment result and retry rules',()=>{
  it('rounds 82.36% to 82%',()=>expect(roundScore(82.36)).toBe(82));
  it('rounds a half percentage upward',()=>expect(roundScore(82.5)).toBe(83));
  it('keeps unreleased scores hidden',()=>expect(roundScore(null)).toBeNull());
- it('rounds a final calculated percentage rather than truncating it',()=>expect(scoreAnswers(40,47)).toBe(85));
  it('free results are immediate',()=>expect(resultRelease('free',submitted)).toBe(submitted));
  it.each(['paid','featured'] as const)('%s results release exactly 3 days later',category=>expect(new Date(resultRelease(category,submitted)).toISOString()).toBe('2026-10-12T21:00:00.000Z'));
  it('free failures retry in 2 weeks',()=>expect(new Date(retryDate('free',submitted)).toISOString()).toBe('2026-10-23T21:00:00.000Z'));

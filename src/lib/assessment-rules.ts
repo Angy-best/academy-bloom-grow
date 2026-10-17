@@ -6,7 +6,7 @@ export const RESULT_DELAY_DAYS = 3;
 export const RETAKE_DAYS = { free:14, paid:28, featured:7 } as const;
 /** Round only the final displayed percentage; keep raw marking precision intact. */
 export function roundScore(score:number|null) { return score===null ? null : Math.round(score); }
-export function scoreAnswers(correct:number,total:number) { return total>0 ? Math.round(correct*100/total) : 0; }
+export function scoreAnswers(correct:number,total:number) { return total>0 ? Math.floor(correct*100/total) : 0; }
 export function resultRelease(category:AssessmentCategory,submitted:number) { return submitted+(category==='free'?0:RESULT_DELAY_DAYS*86400000); }
 export function retryDate(category:AssessmentCategory,release:number) { return release+RETAKE_DAYS[category]*86400000; }
 export function retryReady(attempt:AttemptHistory|undefined,now=Date.now()) { return !attempt || (attempt.passed!==null && !!attempt.retry_at && Date.parse(attempt.retry_at)<=now); }

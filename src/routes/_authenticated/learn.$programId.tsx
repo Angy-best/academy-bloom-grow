@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, FileText, PlayCircle, Lock, Download, CircleCheck, TriangleAlert, Menu, ListChecks, Target } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getCourseLessons, completeLesson, startAssessment } from '@/lib/learn.functions';
-import { isFreeCourse, moduleQuizScore, EXAM_ONLY_REQUIREMENTS, type Assessment } from '@/lib/free-course-rules';
+import { isFreeCourse, moduleQuizScore, EXAM_ONLY_REQUIREMENTS, courseScreen, type Assessment } from '@/lib/free-course-rules';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { AssessmentNotice } from '@/components/academy/assessment-notice';
 import { AssessmentPanel } from '@/components/academy/assessment';
@@ -33,6 +33,7 @@ function Learn() {
   async function done(lessonId:string){setBusy(true);try{await completeLesson({data:{lessonId}});await qc.invalidateQueries({queryKey:['course-lessons',programId]});await qc.invalidateQueries({queryKey:['academy-account']});}catch(e){setMessage(e instanceof Error?e.message:'Unable to record progress.');}finally{setBusy(false);}}
   const free=!!data&&isFreeCourse(data.program.fee_ngn,data.program.catalog_section);
   const {data:account}=useQuery(accountQuery);const lastAttempt=account?.attempts.find(a=>a.program_id===programId);const examClosed=!!lastAttempt&&!retryReady(lastAttempt);
+  const screen=courseScreen(!!data?.locked,!!assessment,!!lastAttempt,!!data?.hasActiveSession);
   useEffect(()=>{if(data&&account&&!examClosed&&!free&&!data.locked&&!noticeDismissed)setNotice(data.quizzes.find(q=>q.kind==='final')?.id??'not-ready');},[data,account,examClosed,free,noticeDismissed]);
   const back = <Button asChild variant="ghost"><Link to="/dashboard" search={{}}><ArrowLeft />My Academy</Link></Button>;
   if (!data) return <main className="site-width py-16">{back}<p className="mt-6">This course isn’t available.</p></main>;

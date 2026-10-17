@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { FREE_COURSE, freeCoursePassed, isFreeCourse, canDeleteCourse, moduleQuizScore, learningAction, learnerGroupCounts, certificateStyle, canRemoveLearningProgram, EXAM_ONLY_REQUIREMENTS } from '@/lib/free-course-rules';
+import { FREE_COURSE, freeCoursePassed, isFreeCourse, canDeleteCourse, moduleQuizScore, learningAction, learnerGroupCounts, certificateStyle, canRemoveLearningProgram, EXAM_ONLY_REQUIREMENTS, courseScreen } from '@/lib/free-course-rules';
 describe('free course requirements', () => {
+ it('preserves the submission screen when its payment has been consumed',()=>expect(courseScreen(true,true,true,false)).toBe('assessment'));
+ it('shows results rather than payment when reopening a submitted exam',()=>expect(courseScreen(true,false,true,false)).toBe('result'));
+ it('requires payment before an unpaid first enrollment',()=>expect(courseScreen(true,false,false,false)).toBe('payment'));
  it('paid and featured final assessments require 70%', () => expect(EXAM_ONLY_REQUIREMENTS.passMark).toBe(70));
  it('paid and featured assessment summaries specify 50 questions', () => expect(EXAM_ONLY_REQUIREMENTS.totalQuestions).toBe(50));
  it('paid enrollments cannot be removed from My Learning', () => expect(canRemoveLearningProgram(360000, 'certification', false)).toBe(false));

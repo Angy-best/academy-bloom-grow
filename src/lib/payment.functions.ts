@@ -60,3 +60,27 @@ export const confirmCheckout = createServerFn({ method: 'POST' }).middleware([re
     if (error) { console.error('settle failed', error.message); throw new Error('Unable to confirm payment. Please try again.'); }
     return { status: settled as 'paid' | 'failed' | 'cancelled', program_id: pay.program_id };
   });
+
+/** On-demand reconciliation: when a learner opens My Academy, recent pending payments are verified
+ *  directly with Flutterwave and settled idempotently. No cron or polling — runs only on page open. */
+export const reconcilePendingPayments = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const db = await admin();
+    const since = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+    const { data: pending } = await db.from('payments').select('tx_ref,amount_ngn,currency,mode')
+      .eq('user_id', context.userId).eq('status', 'pending').gte('created_at', since).limit(5);
+    let settled = 0;
+    for (const pay of pending ?? []) {
+      if (!pay.tx_ref) continue;
+      const txRef = pay.tx_ref;
+      const currency = pay.currency ?? 'NGN';
+      try {
+        const v = await verifyTransaction(pay.mode as PaymentMode, { txRef, amount: pay.amount_ngn, currency });
+        if (!v || v.outcome === 'pending') continue;
+        const { error } = await db.rpc('settle_flutterwave_payment', { target_tx_ref: txRef, outcome: v.outcome, verified_amount: v.amount, verified_currency: v.currency, transaction_id: v.transactionId ?? '' });
+        if (error) console.error('reconcile settle failed', error.message);
+        else if (v.outcome === 'paid') settled += 1;
+      } catch (e) { console.error('reconcile verify failed', e instanceof Error ? e.message : e); }
+    }
+    return { settled };
+  });

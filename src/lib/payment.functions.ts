@@ -71,10 +71,13 @@ export const reconcilePendingPayments = createServerFn({ method: 'POST' }).middl
       .eq('user_id', context.userId).eq('status', 'pending').gte('created_at', since).limit(5);
     let settled = 0;
     for (const pay of pending ?? []) {
+      if (!pay.tx_ref) continue;
+      const txRef = pay.tx_ref;
+      const currency = pay.currency ?? 'NGN';
       try {
-        const v = await verifyTransaction(pay.mode as PaymentMode, { txRef: pay.tx_ref, amount: pay.amount_ngn, currency: pay.currency });
+        const v = await verifyTransaction(pay.mode as PaymentMode, { txRef, amount: pay.amount_ngn, currency });
         if (!v || v.outcome === 'pending') continue;
-        const { error } = await db.rpc('settle_flutterwave_payment', { target_tx_ref: pay.tx_ref, outcome: v.outcome, verified_amount: v.amount, verified_currency: v.currency, transaction_id: v.transactionId ?? '' });
+        const { error } = await db.rpc('settle_flutterwave_payment', { target_tx_ref: txRef, outcome: v.outcome, verified_amount: v.amount, verified_currency: v.currency, transaction_id: v.transactionId ?? '' });
         if (error) console.error('reconcile settle failed', error.message);
         else if (v.outcome === 'paid') settled += 1;
       } catch (e) { console.error('reconcile verify failed', e instanceof Error ? e.message : e); }
